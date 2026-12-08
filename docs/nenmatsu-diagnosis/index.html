@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>年末年始の「休み方・回復作戦」診断 | 新社会人の冬季休暇</title>
+  <meta name="description" content="まとめや目標を立てる前に、「体と心の回復」と「誰と過ごすか」を整理する3つの質問。配属2か月目の新社会人の冬季休暇のための回復作戦診断です。" />
+  <meta property="og:title" content="年末年始の「休み方・回復作戦」診断 | 新社会人の冬季休暇" />
+  <meta property="og:description" content="まとめや目標を立てる前に、「体と心の回復」と「誰と過ごすか」を整理する3つの質問です。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akamaryuu.github.io/WeFeeArtsLaboratory/nenmatsu-diagnosis/" />
+  <meta property="og:image" content="https://akamaryuu.github.io/WeFeeArtsHub/assets/ogp/laboratory.jpg" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0GS730LWDG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0GS730LWDG');
+  </script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #fbf9f5;
+      --ink: #232220;
+      --muted: #66625c;
+      --accent: #2c6e63;
+      --accent-soft: #e6f0ee;
+      --warm: #c97a38;
+      --warm-soft: #faefe4;
+      --border: #e5dfd5;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(35, 34, 32, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: linear-gradient(180deg, #eef3f2 0%, var(--bg) 280px);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 3.5vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .lead {
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .question-block {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-block:last-of-type {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+
+    .question-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.93rem;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .result-card {
+      display: none;
+      border: 2px solid var(--accent);
+    }
+
+    .result-card.is-visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-tag {
+      display: inline-block;
+      background: var(--warm-soft);
+      color: var(--warm);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      line-height: 1.35;
+    }
+
+    .result-catch {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .section-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .section-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .section-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .section-box li {
+      margin-bottom: 6px;
+    }
+
+    .ng-box {
+      background: #fff6f5;
+      border-left: 4px solid #c94a38;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+
+    .ng-box strong {
+      color: #a63526;
+    }
+
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .secondary-btn,
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .secondary-btn:hover,
+    .link-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .share-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-height: 1.2em;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="badge">冬季休暇 作戦会議メーカー</div>
+      <h1>年末年始の「休み方・回復作戦」診断</h1>
+      <p class="lead">
+        まとめや目標を立てる前に、まずは「体と心の回復」と「誰と過ごすか」を整理する3つの質問です。
+      </p>
+    </header>
+
+    <section class="card" aria-label="診断の質問">
+      <div class="question-block" data-q="fatigue">
+        <p class="question-title"><span class="q-num">1</span>いま一番たまっている「疲れ」に近いのはどれですか？</p>
+        <div class="options">
+          <button type="button" class="option-btn is-selected" data-value="head">
+            頭や目が疲れている（情報が多くて、考えることに少し消耗している）
+          </button>
+          <button type="button" class="option-btn" data-value="social">
+            気遣いや人付き合いに疲れている（周囲の空気や返事のテンポに気を使った）
+          </button>
+          <button type="button" class="option-btn" data-value="body">
+            体や生活リズムが乱れている（寝不足や移動、忙しさでどっと疲れが出ている）
+          </button>
+        </div>
+      </div>
+
+      <div class="question-block" data-q="who">
+        <p class="question-title"><span class="q-num">2</span>この年末年始、「誰と／どんな空気感」で過ごすのが一番ホッとしますか？</p>
+        <div class="options">
+          <button type="button" class="option-btn" data-value="alone">
+            ひとりで気ままに過ごす（誰にも気を遣わず、自分のペースで静かに休みたい）
+          </button>
+          <button type="button" class="option-btn is-selected" data-value="close">
+            気心の知れた家族や旧友と過ごす（無理に話さなくても安心できる相手といたい）
+          </button>
+          <button type="button" class="option-btn" data-value="light">
+            好きなことや美味しいものを共有する（気楽な空気で笑ったり気分転換したりしたい）
+          </button>
+        </div>
+      </div>
+
+      <div class="question-block" data-q="habit">
+        <p class="question-title"><span class="q-num">3</span>長期休暇になると、ついやってしまいそうなクセはどれですか？</p>
+        <div class="options">
+          <button type="button" class="option-btn is-selected" data-value="study">
+            「休みなのに勉強や反省をしないと」と焦って詰め込んでしまう
+          </button>
+          <button type="button" class="option-btn" data-value="plan">
+            帰省や用事、やりたいことを詰め込みすぎて、結局休めなくなる
+          </button>
+          <button type="button" class="option-btn" data-value="guilt">
+            「何もしなかった」と罪悪感を持って、最後まで気持ちが休まらない
+          </button>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="primary-btn" id="diagnoseBtn">あなたの回復作戦を見る</button>
+      </div>
+    </section>
+
+    <section class="card result-card" id="resultCard" aria-live="polite">
+      <div class="result-tag" id="resultTag">おすすめの過ごし方</div>
+      <h2 class="result-title" id="resultTitle"></h2>
+      <p class="result-catch" id="resultCatch"></p>
+
+      <div class="section-box">
+        <h3>「誰と・どう過ごすか」のヒント</h3>
+        <p id="resultWho" style="margin:0;"></p>
+      </div>
+
+      <div class="section-box">
+        <h3>休み中に試したい3つのアクション</h3>
+        <ul id="resultActions"></ul>
+      </div>
+
+      <div class="ng-box" id="resultNg"></div>
+
+      <div class="share-row">
+        <div>
+          <button type="button" class="secondary-btn" id="copyShareBtn">診断結果をコピーして共有</button>
+          <a class="link-btn" id="articleLink" href="https://note.com/wefeearts" target="_blank" rel="noopener">元のnote記事を読む</a>
+        </div>
+        <button type="button" class="secondary-btn" id="resetBtn">選び直す</button>
+      </div>
+      <div class="share-msg" id="shareMsg"></div>
+    </section>
+  </div>
+
+  <script>
+    const PLANS = {
+      A: {
+        tag: "作戦A｜余白と静けさ重視",
+        title: "「情報オフ・ひとりの余白」充電作戦",
+        catch: "頭と心のアンテナを一度おろして、自分のペースを取り戻すための年末年始です。",
+        who: "無理に予定を合わせず、「ひとり時間」か「気を使わずにいられる近しい相手」との時間を確保するのがおすすめです。",
+        actions: [
+          "1日のうち数時間は、通知を切ってスマホやPCから離れる時間を作る",
+          "「今年の反省」や「来年の目標」はメモ程度にとどめ、採点しない",
+          "好きな音楽や散歩、温かい飲み物など、頭を使わずにホッとできることを1つ用意する"
+        ],
+        ng: "「せっかくの連休だから」と予定や勉強を詰め込みすぎて、休み明けにどっと疲れること。",
+        shareText: "年末年始の回復作戦は「情報オフ・ひとりの余白 充電作戦」でした。まずはちゃんと休んで、年明けに元気で戻ります！"
+      },
+      B: {
+        tag: "作戦B｜安心感とつながり重視",
+        title: "気心の知れた人と「何もしない」共有作戦",
+        catch: "頑張る自分から降りて、安心できる人との空気の中で心をほぐす年末年始です。",
+        who: "家族や昔からの友人など、「今の自分を評価せず、そのまま受け止めてくれる相手」と過ごす時間が回復の鍵になります。",
+        actions: [
+          "仕事の愚痴や成果の報告よりも、最近あったちょっとした出来事や美味しいものを楽しむ",
+          "帰省や集まりの予定は「全部行こう」とせず、自分が無理なく動ける枠だけ残す",
+          "「今日はゆっくりしたい」と周囲に先に伝えて、気疲れのハードルを下げる"
+        ],
+        ng: "「ちゃんと成長を見せなきゃ」「しっかりしなきゃ」と、休み中まで気張り続けること。",
+        shareText: "年末年始の回復作戦は「気心の知れた人と『何もしない』共有作戦」でした。安心できる時間を作って心身を癒します！"
+      },
+      C: {
+        tag: "作戦C｜リズムと体力回復重視",
+        title: "予定の引き算・生活リズム再構築作戦",
+        catch: "まずは体と生活の土台を整えて、年明けのスタートを軽くするための年末年始です。",
+        who: "誰と過ごすかに加えて、「睡眠や食事のペースを乱さない相手・環境」を選ぶと、休み明けの立ち上がりが変わります。",
+        actions: [
+          "連休の最終日だけでも、普段に近い時間に起きて朝日を浴びる日を作る",
+          "「やらないこと（断る予定・後回しにする用事）」を最初に決めて予定に余白を作る",
+          "休みの後半に「仕事モードに少しずつ戻す準備時間」を30分だけとる"
+        ],
+        ng: "夜更かしと用事の詰め込みを重ねて、年明け初日から寝不足・疲労状態で出社すること。",
+        shareText: "年末年始の回復作戦は「予定の引き算・生活リズム再構築作戦」でした。休むことも仕事のうち、しっかり整えます！"
+      },
+      D: {
+        tag: "作戦D｜スイッチ切り替え重視",
+        title: "「反省会禁止・回復最優先」リセット作戦",
+        catch: "「休むことも仕事」と割り切って、仕事モードから心身を完全に切り離す年末年始です。",
+        who: "仕事の話を持ち込まない相手や、自分がリラックスできる場所を選び、「今は回復する期間」と自分に許可を出しましょう。",
+        actions: [
+          "配属2か月目の出来事を振り返るときは、「できたこと・できなかったこと」の採点をやめる",
+          "「休みの間に勉強しなきゃ」と思ったら、まず睡眠や食事など基本の回復を優先する",
+          "年明けに「元気な顔で戻ってくること」を一番の目標にする"
+        ],
+        ng: "休んでいる最中に「これでいいのか」と自分を責め続けて、休んだ気にならないこと。",
+        shareText: "年末年始の回復作戦は「『反省会禁止・回復最優先』リセット作戦」でした。まずはしっかり充電します！"
+      }
+    };
+
+    const state = {
+      fatigue: "head",
+      who: "close",
+      habit: "study"
+    };
+
+    document.querySelectorAll(".question-block").forEach((block) => {
+      const key = block.dataset.q;
+      block.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          block.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          state[key] = btn.dataset.value;
+        });
+      });
+    });
+
+    function decidePlan({ fatigue, who, habit }) {
+      if (habit === "study" || habit === "guilt") {
+        if (fatigue === "head" && who === "alone") return PLANS.A;
+        return PLANS.D;
+      }
+      if (fatigue === "body" || habit === "plan") {
+        return PLANS.C;
+      }
+      if (who === "alone" || fatigue === "head") {
+        return PLANS.A;
+      }
+      return PLANS.B;
+    }
+
+    function renderResult() {
+      const plan = decidePlan(state);
+      document.getElementById("resultTag").textContent = plan.tag;
+      document.getElementById("resultTitle").textContent = plan.title;
+      document.getElementById("resultCatch").textContent = plan.catch;
+      document.getElementById("resultWho").textContent = plan.who;
+
+      const ul = document.getElementById("resultActions");
+      ul.innerHTML = "";
+      plan.actions.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+
+      document.getElementById("resultNg").innerHTML = `<strong>避けたいNG行動：</strong>${plan.ng}`;
+      document.getElementById("shareMsg").textContent = "";
+
+      const card = document.getElementById("resultCard");
+      card.classList.add("is-visible");
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      card.dataset.shareText = plan.shareText;
+    }
+
+    document.getElementById("diagnoseBtn").addEventListener("click", renderResult);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("resultCard").classList.remove("is-visible");
+      document.getElementById("shareMsg").textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("copyShareBtn").addEventListener("click", async () => {
+      const text = document.getElementById("resultCard").dataset.shareText || "";
+      const pageUrl = window.location.href;
+      const fullText = `${text}\n${pageUrl}`;
+      const msgEl = document.getElementById("shareMsg");
+
+      try {
+        await navigator.clipboard.writeText(fullText);
+        msgEl.textContent = "共有用テキストをクリップボードにコピーしました。Xやメモに貼り付けて使えます。";
+      } catch {
+        msgEl.textContent = "コピーに失敗しました。下の文章を手動でコピーしてください：\n" + fullText;
+      }
+    });
+  </script>
+</body>
+</html>
