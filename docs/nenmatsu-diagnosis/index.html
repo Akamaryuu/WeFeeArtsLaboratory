@@ -176,6 +176,24 @@
       transform: translateY(-1px);
     }
 
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .actions-bar {
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diagnose-hint {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .result-card {
       display: none;
       border: 2px solid var(--accent);
@@ -306,7 +324,7 @@
       <div class="question-block" data-q="fatigue">
         <p class="question-title"><span class="q-num">1</span>いま一番たまっている「疲れ」に近いのはどれですか？</p>
         <div class="options">
-          <button type="button" class="option-btn is-selected" data-value="head">
+          <button type="button" class="option-btn" data-value="head">
             頭や目が疲れている（情報が多くて、考えることに少し消耗している）
           </button>
           <button type="button" class="option-btn" data-value="social">
@@ -324,7 +342,7 @@
           <button type="button" class="option-btn" data-value="alone">
             ひとりで気ままに過ごす（誰にも気を遣わず、自分のペースで静かに休みたい）
           </button>
-          <button type="button" class="option-btn is-selected" data-value="close">
+          <button type="button" class="option-btn" data-value="close">
             気心の知れた家族や旧友と過ごす（無理に話さなくても安心できる相手といたい）
           </button>
           <button type="button" class="option-btn" data-value="light">
@@ -336,7 +354,7 @@
       <div class="question-block" data-q="habit">
         <p class="question-title"><span class="q-num">3</span>長期休暇になると、ついやってしまいそうなクセはどれですか？</p>
         <div class="options">
-          <button type="button" class="option-btn is-selected" data-value="study">
+          <button type="button" class="option-btn" data-value="study">
             「休みなのに勉強や反省をしないと」と焦って詰め込んでしまう
           </button>
           <button type="button" class="option-btn" data-value="plan">
@@ -349,7 +367,8 @@
       </div>
 
       <div class="actions-bar">
-        <button type="button" class="primary-btn" id="diagnoseBtn">あなたの回復作戦を見る</button>
+        <button type="button" class="primary-btn" id="diagnoseBtn" disabled>あなたの回復作戦を見る</button>
+        <p class="diagnose-hint" id="diagnoseHint">3つの質問すべてに答えると、結果が見られます</p>
       </div>
     </section>
 
@@ -438,9 +457,9 @@
     };
 
     const state = {
-      fatigue: "head",
-      who: "close",
-      habit: "study"
+      fatigue: null,
+      who: null,
+      habit: null
     };
 
     document.querySelectorAll(".question-block").forEach((block) => {
@@ -450,6 +469,9 @@
           block.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("is-selected"));
           btn.classList.add("is-selected");
           state[key] = btn.dataset.value;
+          const allAnswered = Object.values(state).every((v) => v !== null);
+          document.getElementById("diagnoseBtn").disabled = !allAnswered;
+          document.getElementById("diagnoseHint").style.display = allAnswered ? "none" : "";
         });
       });
     });
