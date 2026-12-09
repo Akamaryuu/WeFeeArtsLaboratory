@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI思考レベル診断 | あなたのAIの使い方は何段階？</title>
+<meta name="description" content="18問のアンケートで、あなたのAI活用の思考レベル（検索代替・丸投げ・指揮官・壁打ち・認知の鏡）を診断。レーダーチャートと改善アクション付き。" />
+<meta property="og:title" content="AI思考レベル診断 | あなたのAIの使い方は何段階？" />
+<meta property="og:description" content="18問で分かる、AIとの付き合い方の5段階。強みと陥りやすい心理的罠、次のレベルへのプロンプト型付き。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://akamaryuu.github.io/WeFeeArtsLaboratory/ai-level-diagnosis/" />
+<meta property="og:image" content="https://akamaryuu.github.io/WeFeeArtsHub/assets/ogp/laboratory.jpg" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GS730LWDG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0GS730LWDG');
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070b16; --panel: rgba(17, 25, 46, .82); --panel2: rgba(23, 34, 62, .9);
+    --ink: #e8eefc; --muted: #93a4c7; --line: rgba(125, 211, 252, .18);
+    --cyan: #22d3ee; --violet: #a78bfa; --pink: #f472b6; --amber: #fbbf24; --green: #34d399;
+  }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(34,211,238,.16), transparent 60%),
+      radial-gradient(900px 600px at 90% 0%, rgba(167,139,250,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(244,114,182,.10), transparent 60%),
+      var(--bg);
+    color: var(--ink); min-height: 100vh; padding: 28px 16px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 26px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .18em; color: var(--cyan);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; margin-bottom: 14px;
+    background: rgba(34,211,238,.06);
+  }
+  h1 {
+    font-size: clamp(26px, 6vw, 40px); line-height: 1.25; font-weight: 800;
+    background: linear-gradient(92deg, #e8eefc 10%, var(--cyan) 45%, var(--violet) 75%, var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { color: var(--muted); margin-top: 12px; line-height: 1.8; font-size: 15px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px; backdrop-filter: blur(10px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+  .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-bottom: 22px; }
+  .bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); transition: width .35s ease; }
+  .q-theme { font-size: 12px; letter-spacing: .14em; color: var(--cyan); margin-bottom: 8px; }
+  .q-text { font-size: 19px; font-weight: 700; line-height: 1.6; margin-bottom: 18px; }
+  .choices { display: grid; gap: 10px; }
+  .choice {
+    text-align: left; width: 100%; cursor: pointer; color: var(--ink);
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; font-size: 15px; line-height: 1.6; transition: .15s;
+  }
+  .choice:hover { border-color: var(--cyan); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(34,211,238,.15); }
+  .choice.selected { border-color: var(--violet); background: rgba(167,139,250,.14); }
+  .nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 12px; }
+  button.ghost, button.primary {
+    cursor: pointer; border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 700; border: 1px solid var(--line);
+  }
+  button.ghost { background: transparent; color: var(--muted); }
+  button.ghost:disabled { opacity: .35; cursor: default; }
+  button.primary { background: linear-gradient(92deg, var(--cyan), var(--violet)); color: #0a0f1e; border: none; }
+  button.primary:disabled { opacity: .4; cursor: default; }
+  .hidden { display: none !important; }
+  .result-level { text-align: center; padding: 8px 0 4px; }
+  .result-level .lv { font-size: 14px; letter-spacing: .3em; color: var(--cyan); }
+  .result-level .name {
+    font-size: clamp(28px, 7vw, 42px); font-weight: 800; margin: 6px 0;
+    background: linear-gradient(92deg, var(--cyan), var(--violet), var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .result-level .catch { color: var(--muted); line-height: 1.8; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .card h3 { font-size: 14px; letter-spacing: .12em; color: var(--cyan); margin-bottom: 10px; }
+  .card p, .card li { font-size: 14.5px; line-height: 1.85; color: #cdd9f2; }
+  .card ul { padding-left: 1.2em; }
+  .balance { margin-top: 16px; }
+  .bal-row { display: grid; grid-template-columns: 118px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; margin: 7px 0; color: var(--muted); }
+  .bal-bar { height: 10px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; }
+  .bal-bar > div { height: 100%; border-radius: 999px; }
+  .prompt-box {
+    background: rgba(7,11,22,.7); border: 1px dashed rgba(125,211,252,.4); border-radius: 12px;
+    padding: 14px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; margin: 10px 0;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; justify-content: center; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: #101a33; color: var(--ink); border: 1px solid var(--cyan); border-radius: 999px;
+    padding: 10px 20px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 30px; line-height: 1.9; }
+  footer a { color: var(--cyan); text-decoration: none; }
+  svg text { fill: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">AI THINKING LEVEL DIAGNOSIS</div>
+    <h1>AI思考レベル診断</h1>
+    <p class="lead">あなたのAIの使い方は、5段階のどこ？<br>
+    検索代替・丸投げ・指揮官・壁打ち・認知の鏡。全18問、約2分。</p>
+  </header>
+
+  <section class="panel" id="quiz-panel">
+    <div class="progress-row"><span id="progress-label">Q1 / 18</span><button class="ghost" id="sample-btn" style="padding:6px 14px;font-size:12.5px">サンプル回答で試す</button></div>
+    <div class="bar"><div id="progress-bar"></div></div>
+    <div class="q-theme" id="q-theme"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="nav">
+      <button class="ghost" id="back-btn">← 前へ</button>
+      <button class="primary" id="next-btn" disabled>次へ →</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="result-panel">
+    <div class="result-level">
+      <div class="lv" id="r-lv"></div>
+      <div class="name" id="r-name"></div>
+      <p class="catch" id="r-catch"></p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>4軸レーダー</h3>
+        <div id="radar"></div>
+      </div>
+      <div class="card">
+        <h3>レベル傾向バランス</h3>
+        <div class="balance" id="balance"></div>
+        <p id="r-sub" style="margin-top:12px"></p>
+      </div>
+      <div class="card">
+        <h3>あなたの強み</h3>
+        <ul id="r-strengths"></ul>
+      </div>
+      <div class="card">
+        <h3>陥りやすい心理的罠</h3>
+        <p id="r-trap"></p>
+        <p id="r-axis-trap" style="margin-top:10px"></p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 id="r-next-title"></h3>
+      <p id="r-next-text"></p>
+      <div class="prompt-box" id="r-prompt"></div>
+      <button class="ghost" id="copy-prompt">このプロンプト型をコピー</button>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="copy-result">結果をコピーしてシェア</button>
+      <button class="ghost" id="retry">もう一度診断する</button>
+    </div>
+  </section>
+
+  <footer>
+    木内 和也（赤魔龍）｜WeFeeArts Laboratory<br>
+    <a href="../">作品棚に戻る</a>
+  </footer>
+</div>
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+// 選択肢: [テキスト, レベル(1-5), [文脈設計, 批判思考, 対話深化, オフロード健全度]]
+const QUESTIONS = [
+  { theme: "最初の投げ方", text: "AIに最初の質問を投げるとき、一番近い書き方は？", choices: [
+    ["単語や短い疑問文だけ投げる", 1, [0,0,0,1]],
+    ["「〜を要約して／作って」と作業を頼む", 2, [1,0,0,1]],
+    ["役割・前提・条件・出力形式を指定する", 3, [3,0,1,2]],
+    ["自分の仮説や背景を共有して、相談から始める", 4, [2,1,3,2]],
+    ["自分の案の弱点や反証を探す前提で投げる", 5, [2,3,2,2]],
+  ]},
+  { theme: "ズレたとき", text: "AIの回答が自分の期待とズレていたとき、どうする？", choices: [
+    ["使えないなと思って閉じる、検索に戻る", 1, [0,0,0,0]],
+    ["表現を少し変えて、もう一度聞き直す", 2, [1,0,1,1]],
+    ["前提条件や制約の指定が足りなかったと見直す", 3, [3,1,1,2]],
+    ["「なぜその結論になった？」と対話しながら修正する", 4, [2,2,3,2]],
+  ]},
+  { theme: "出力の扱い", text: "AIが出力した文章やコードを、そのまま使う頻度は？", choices: [
+    ["ほぼそのまま使う。あまり疑わない", 2, [0,0,0,0]],
+    ["誤字脱字や明らかなミスだけ軽く見る", 2, [0,1,0,1]],
+    ["自分の判断基準と照らし合わせて検証・修正する", 3, [1,3,1,2]],
+    ["あえて別視点や反論も出させてから判断する", 5, [1,3,2,2]],
+  ]},
+  { theme: "ドキュメント作成", text: "面倒なドキュメント作成や整理作業をAIに頼むときは？", choices: [
+    ["テーマだけ投げて、丸ごと書かせる", 2, [0,0,0,1]],
+    ["雑なメモや箇条書きを渡して、構成と清書を任せる", 3, [2,0,1,3]],
+    ["構成案を壁打ちしてから、肉付けさせる", 4, [2,1,3,3]],
+    ["そもそも自分で書いて、AIには校正だけさせる", 1, [1,1,0,0]],
+  ]},
+  { theme: "アイデアの見せ方", text: "自分のアイデアや企画をAIに見せるとき、どんな指示をする？", choices: [
+    ["「いい感じにブラッシュアップして」と頼む", 2, [1,0,1,1]],
+    ["ターゲットや評価基準を渡して、採点させる", 3, [3,2,1,2]],
+    ["「この案が失敗する致命的な理由を3つ挙げて」と批判させる", 5, [2,3,2,2]],
+    ["褒めてもらってモチベーションを上げる", 1, [0,0,1,0]],
+  ]},
+  { theme: "調べもの", text: "分からないことを調べるとき、AIの使い方は？", choices: [
+    ["検索の代わりに、答えだけ聞く", 1, [0,0,0,1]],
+    ["答えと一緒に、理由や根拠も聞く", 3, [1,2,1,2]],
+    ["自分の理解を先に書いて、合っているか確認させる", 4, [2,2,3,2]],
+    ["反対意見や、別の解釈がないかも聞く", 5, [1,3,2,2]],
+  ]},
+  { theme: "長い資料", text: "長い資料や記事を読むときは？", choices: [
+    ["要約だけ読んで、読んだ気になる", 2, [0,0,0,1]],
+    ["要約を読んで、気になる所だけ原文を見る", 3, [1,2,1,3]],
+    ["要約を自分の言葉で言い直せるか確かめる", 4, [1,2,2,2]],
+    ["原文の主張への反論も一緒に出させる", 5, [1,3,2,2]],
+  ]},
+  { theme: "定型作業", text: "繰り返しの定型作業（整形・変換・下書きなど）は？", choices: [
+    ["毎回自分でやっている", 1, [0,0,0,0]],
+    ["その都度AIに頼むが、指示は毎回ゼロから", 2, [1,0,0,2]],
+    ["プロンプト型やテンプレートを用意して回す", 3, [3,0,1,3]],
+    ["自動化・仕組み化して、確認だけ自分がやる", 4, [3,1,1,3]],
+  ]},
+  { theme: "判断の場面", text: "大事な判断（仕事の方向性など）でAIを使うときは？", choices: [
+    ["AIの答えを、そのまま採用する", 2, [0,0,0,0]],
+    ["選択肢とメリット・デメリットを出させて、自分で選ぶ", 3, [2,2,1,2]],
+    ["自分の前提や思い込み自体を疑う質問をさせる", 5, [2,3,3,2]],
+    ["判断には使わない。調べもの専用", 1, [0,1,0,1]],
+  ]},
+  { theme: "うまくいかないとき", text: "AIとのやり取りがうまくいかないとき、原因はどこにあると思う？", choices: [
+    ["AIの性能が足りない", 1, [0,0,0,0]],
+    ["聞き方が悪かったのかも、と表現を変える", 2, [1,0,1,1]],
+    ["前提・条件の設計を見直す", 3, [3,1,1,2]],
+    ["自分の仮説や枠組み自体がズレていたと気づく", 4, [2,2,3,2]],
+  ]},
+  { theme: "学び方", text: "新しいことを学ぶとき、AIの使い方は？", choices: [
+    ["分からない用語の意味を聞く", 1, [0,0,0,1]],
+    ["解説記事や教材を作らせる", 2, [1,0,1,2]],
+    ["自分のレベルと目的を伝えて、学習プランを組ませる", 3, [3,0,2,2]],
+    ["理解度チェックのクイズを出させて、間違いを掘り下げる", 4, [2,2,3,2]],
+  ]},
+  { theme: "任せ方の線引き", text: "AIに任せる範囲の線引きは？", choices: [
+    ["特に決めていない。便利そうなら何でも任せる", 2, [0,0,0,0]],
+    ["調べものだけ。判断と文章は自分", 1, [0,1,0,1]],
+    ["清書・整形・定型処理は任せ、判断は自分が握る", 3, [2,2,1,3]],
+    ["実行まで任せるが、合格条件と最終承認は自分が決める", 4, [3,2,2,3]],
+  ]},
+  { theme: "検算", text: "AIが出した数字・固有名詞・引用は、どう扱う？", choices: [
+    ["そのまま信じて使う", 2, [0,0,0,0]],
+    ["なんとなく違和感があれば調べる", 2, [0,1,0,1]],
+    ["外すと痛い部分だけ、自分で検算・確認する", 3, [1,3,0,2]],
+    ["出典を出させて、原文と突き合わせる", 4, [2,3,2,2]],
+  ]},
+  { theme: "問いの作り方", text: "何を考えればいいか分からないとき、AIの使い方は？", choices: [
+    ["とりあえず答えを聞く", 1, [0,0,0,1]],
+    ["関連しそうな情報を集めさせる", 2, [1,0,1,2]],
+    ["論点や質問自体をAIに作らせる", 4, [2,2,3,2]],
+    ["自分の問いがズレていないか、問い自体を批判させる", 5, [2,3,3,2]],
+  ]},
+  { theme: "前提の育て方", text: "自分の前提・好み・仕事の文脈を、AIにどう渡している？", choices: [
+    ["毎回ゼロから説明している", 1, [0,0,0,0]],
+    ["必要なときだけ、その場で説明する", 2, [1,0,1,1]],
+    ["ルールやテンプレートとして明文化して渡す", 3, [3,0,1,3]],
+    ["やり取りの中で更新し続けて、相棒として育てる", 4, [3,1,3,3]],
+  ]},
+  { theme: "使い分け", text: "AIやツールの使い分けは？", choices: [
+    ["一つのAIで全部やる", 1, [0,0,0,1]],
+    ["用途でなんとなく使い分ける", 2, [1,0,1,2]],
+    ["得意分野で役割分担させる（発想・実行・検証など）", 4, [3,2,2,3]],
+    ["AI同士に互いの出力を批判・検証させる", 5, [3,3,2,3]],
+  ]},
+  { theme: "守りの線引き", text: "仕事の情報や個人情報をAIに入れるときは？", choices: [
+    ["特に気にせず、そのまま貼る", 2, [0,0,0,0]],
+    ["なんとなく伏せ字にしたり、ぼかしたりする", 2, [1,1,0,2]],
+    ["入れてよい情報の基準を自分で決めている", 3, [2,2,0,3]],
+    ["基準に加えて、代替手段（匿名化・ローカル処理）も用意している", 4, [3,2,1,3]],
+  ]},
+  { theme: "使わない判断", text: "AIを使わない場面の線引きは？", choices: [
+    ["思いつかない。便利なら何でも使う", 2, [0,0,0,0]],
+    ["なんとなく、これは自分でやる、という感覚がある", 3, [1,1,0,2]],
+    ["考える力を残したい場面では、あえて自分で先に考える", 4, [2,2,2,3]],
+    ["AIの答えで自分の判断が歪む場面を見極めて、距離を取る", 5, [2,3,2,3]],
+  ]},
+];
+
+const LEVELS = {
+  1: { name: "検索代替型", catch: "AIは「賢い検索窓」。答えを受け取る使い方が中心です。",
+    strengths: ["素早く答えに辿り着ける", "調べものの初速が速い"],
+    trap: "Google効果と「わかった気」。答えを読んだだけで、自分の頭で再構築するプロセスが抜け落ちやすくなります。",
+    nextTitle: "次のレベルへ：作業を任せてみる",
+    nextText: "答えを聞くだけでなく、下書きや要約などの「作業」を渡してみましょう。",
+    prompt: "以下のメモを、読み手に伝わる文章に清書してください。\n【メモ】\n（ここに箇条書きを貼る）" },
+  2: { name: "丸投げ型", catch: "面倒な処理を任せる使い方はできています。あとは検証の目です。",
+    strengths: ["作業の外部化ができている", "時間を生み出せている"],
+    trap: "オートメーション・バイアス。出力の妥当性を評価する基準を手放すと、誤りやハルシネーションを見抜けなくなります。",
+    nextTitle: "次のレベルへ：条件を設計する",
+    nextText: "役割・前提・制約・出力形式を渡すと、出力の焦点が一気に絞られます。",
+    prompt: "あなたはプロの編集者です。\n目的：〜／読み手：〜／条件：〜／出力形式：〜\nこの条件で、以下を仕上げてください。" },
+  3: { name: "指揮官型", catch: "目的・前提・制約を設計して指示できる、頼れる指揮官です。",
+    strengths: ["文脈と条件の設計力", "うまくいかないとき指示側を見直せる"],
+    trap: "指示が上手い分、一度の回答で完結させがち。自分の前提そのものがズレている可能性は、対話しないと見えません。",
+    nextTitle: "次のレベルへ：壁打ちで磨く",
+    nextText: "一度の回答で終わらせず、前提や思考プロセス自体を問い直す対話を重ねてみましょう。",
+    prompt: "私の仮説は〜です。\nこの仮説の前提で、甘いところや見落としがあれば指摘してください。結論はまだ出さず、論点だけ挙げてください。" },
+  4: { name: "メタ認知・壁打ち型", catch: "対話を通じて自分の思考の枠組み自体を更新できる使い方です。",
+    strengths: ["前提を問い直すメタ認知", "対話で思考を深める力"],
+    trap: "心地よい壁打ち相手になると、賛同と追認ばかりが返ってくることがあります。確証バイアスは対話の中でも働きます。",
+    nextTitle: "次のレベルへ：認知の鏡にする",
+    nextText: "あえて反証と弱点を出させて、自分では見えない盲点を炙り出しましょう。",
+    prompt: "このアイデアを徹底的に批判してください。\n失敗する致命的な原因を3つ、遠慮なく挙げてください。" },
+  5: { name: "認知の鏡型", catch: "AIを自分のバイアスを映す鏡として使える、最上位の使い方です。",
+    strengths: ["確証バイアスへの自覚", "反証を取り入れる胆力"],
+    trap: "批判させること自体が目的化すると、前に進む推進力が落ちます。レベルは使い分け。事実確認はレベル1で十分な場面も多いはずです。",
+    nextTitle: "さらに先へ：使い分けの設計",
+    nextText: "場面ごとにレベルを使い分け、認知資源を判断が要る所に配分しましょう。",
+    prompt: "この件について、私が無意識に置いている前提を3つ挙げて、それぞれが崩れた場合の影響を教えてください。" },
+};
+
+const AXES = ["文脈設計力", "検証・批判思考力", "対話深化力", "オフロード健全度"];
+const LEVEL_LABELS = {1:"Lv1 検索代替",2:"Lv2 丸投げ",3:"Lv3 指揮官",4:"Lv4 壁打ち",5:"Lv5 認知の鏡"};
+const LEVEL_COLORS = {1:"#93a4c7",2:"#fbbf24",3:"#22d3ee",4:"#a78bfa",5:"#f472b6"};
+
+let current = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+
+const $ = id => document.getElementById(id);
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  $("progress-label").textContent = `Q${current + 1} / ${QUESTIONS.length}`;
+  $("progress-bar").style.width = `${(current / QUESTIONS.length) * 100}%`;
+  $("q-theme").textContent = q.theme;
+  $("q-text").textContent = q.text;
+  const box = $("choices");
+  box.innerHTML = "";
+  if (!q._order) {
+    q._order = q.choices.map((_, i) => i);
+    for (let i = q._order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [q._order[i], q._order[j]] = [q._order[j], q._order[i]];
+    }
+  }
+  q._order.forEach(i => {
+    const c = q.choices[i];
+    const btn = document.createElement("button");
+    btn.className = "choice" + (answers[current] === i ? " selected" : "");
+    btn.textContent = c[0];
+    btn.onclick = () => { answers[current] = i; renderQuestion(); };
+    box.appendChild(btn);
+  });
+  $("back-btn").disabled = current === 0;
+  $("next-btn").disabled = answers[current] === null;
+  $("next-btn").textContent = current === QUESTIONS.length - 1 ? "診断結果を見る" : "次へ →";
+}
+
+$("back-btn").onclick = () => { if (current > 0) { current--; renderQuestion(); } };
+$("next-btn").onclick = () => {
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+  else showResult();
+};
+$("retry").onclick = () => {
+  current = 0; answers.fill(null);
+  $("result-panel").classList.add("hidden");
+  $("quiz-panel").classList.remove("hidden");
+  renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+async function copyText(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch { toast("コピーできませんでした"); }
+}
+
+function radarSVG(scores) {
+  const cx = 130, cy = 118, R = 82;
+  const pt = (i, r) => {
+    const a = -Math.PI / 2 + i * Math.PI / 2;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  };
+  let s = `<svg viewBox="0 0 260 236" width="100%" role="img" aria-label="4軸レーダーチャート">`;
+  [0.25, 0.5, 0.75, 1].forEach(f => {
+    const pts = [0,1,2,3].map(i => pt(i, R * f).join(",")).join(" ");
+    s += `<polygon points="${pts}" fill="none" stroke="rgba(125,211,252,.18)" />`;
+  });
+  [0,1,2,3].forEach(i => {
+    const [x, y] = pt(i, R);
+    s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(125,211,252,.18)" />`;
+  });
+  const dataPts = scores.map((v, i) => pt(i, R * Math.max(v, 0.04)).join(",")).join(" ");
+  s += `<polygon points="${dataPts}" fill="rgba(167,139,250,.35)" stroke="#a78bfa" stroke-width="2" />`;
+  scores.forEach((v, i) => {
+    const [x, y] = pt(i, R * Math.max(v, 0.04));
+    s += `<circle cx="${x}" cy="${y}" r="4" fill="#22d3ee" />`;
+  });
+  const labelPos = [[cx, cy - R - 12, "middle"], [cx + R + 8, cy + 4, "start"], [cx, cy + R + 20, "middle"], [cx - R - 8, cy + 4, "end"]];
+  AXES.forEach((label, i) => {
+    const [x, y, anchor] = labelPos[i];
+    s += `<text x="${x}" y="${y}" text-anchor="${anchor}">${label} ${Math.round(scores[i] * 100)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+let resultText = "";
+let promptText = "";
+
+function showResult() {
+  const levelCount = {1:0,2:0,3:0,4:0,5:0};
+  const axisSum = [0,0,0,0];
+  answers.forEach((a, qi) => {
+    const c = QUESTIONS[qi].choices[a];
+    levelCount[c[1]]++;
+    c[2].forEach((v, i) => axisSum[i] += v);
+  });
+  const total = QUESTIONS.length;
+  const mainLevel = [1,2,3,4,5].reduce((best, lv) =>
+    levelCount[lv] > levelCount[best] ? lv : best, 1);
+  const subLevel = [1,2,3,4,5].filter(lv => lv !== mainLevel)
+    .reduce((best, lv) => levelCount[lv] > levelCount[best] ? lv : best, mainLevel === 1 ? 2 : 1);
+  const axisScores = axisSum.map(v => Math.min(v / (total * 2.2), 1));
+  const info = LEVELS[mainLevel];
+
+  $("r-lv").textContent = `LEVEL ${mainLevel}`;
+  $("r-name").textContent = info.name;
+  $("r-catch").textContent = info.catch;
+  $("radar").innerHTML = radarSVG(axisScores);
+  $("balance").innerHTML = [1,2,3,4,5].map(lv => {
+    const pct = Math.round(levelCount[lv] / total * 100);
+    return `<div class="bal-row"><span>${LEVEL_LABELS[lv]}</span>
+      <div class="bal-bar"><div style="width:${pct}%;background:${LEVEL_COLORS[lv]}"></div></div>
+      <span>${pct}%</span></div>`;
+  }).join("");
+  $("r-sub").textContent = levelCount[subLevel] > 0
+    ? `普段は${info.name}ですが、${LEVEL_LABELS[subLevel]}の傾向も${Math.round(levelCount[subLevel]/total*100)}%混ざっています。場面で使い分けられている証拠でもあります。`
+    : "傾向がきれいに一方向に寄っています。";
+  $("r-strengths").innerHTML = info.strengths.map(s => `<li>${s}</li>`).join("");
+  $("r-trap").textContent = info.trap;
+  $("r-next-title").textContent = info.nextTitle;
+  $("r-next-text").textContent = info.nextText;
+  $("r-prompt").textContent = info.prompt;
+  promptText = info.prompt;
+  resultText = `私のAI思考レベルは【Level ${mainLevel}：${info.name}】でした！\n${info.catch}\n#AI思考レベル診断\nhttps://akamaryuu.github.io/WeFeeArtsLaboratory/ai-level-diagnosis/`;
+
+  const weakest = axisScores.indexOf(Math.min(...axisScores));
+  $("r-axis-trap").textContent = AXIS_TRAPS[weakest];
+  try {
+    localStorage.setItem("ai-level-diagnosis-result", JSON.stringify({
+      level: mainLevel, name: info.name, balance: levelCount,
+      axes: axisScores.map(v => Math.round(v * 100)), date: new Date().toISOString()
+    }));
+  } catch (e) { /* 保存できなくても診断は続行 */ }
+
+  $("quiz-panel").classList.add("hidden");
+  $("result-panel").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+const AXIS_TRAPS = [
+  "文脈設計力が一番低めです。前提や条件を渡さないと、AIは一般論しか返せません。目的・読み手・条件の3点を添えるだけで出力が変わります。",
+  "検証・批判思考力が一番低めです。オートメーション・バイアスに注意。きれいな出力ほど、数字と固有名詞だけでも検算しましょう。",
+  "対話深化力が一番低めです。一度の回答で完結させず、「なぜその結論？」と一回押し返すだけで思考が深まります。",
+  "認知オフロード健全度が一番低めです。丸投げか抱え込みのどちらかに寄っています。清書と整形は任せ、判断は自分が握る線引きがおすすめです。"
+];
+
+$("sample-btn").onclick = () => {
+  // Lv3〜4中心のサンプル回答
+  const preset = [3, 3, 2, 1, 1, 2, 1, 2, 1, 2, 2, 3, 2, 2, 2, 2, 2, 2];
+  preset.forEach((v, i) => answers[i] = Math.min(v, QUESTIONS[i].choices.length - 1));
+  showResult();
+};
+
+$("copy-prompt").onclick = () => copyText(promptText, "プロンプト型をコピーしました");
+$("copy-result").onclick = () => copyText(resultText, "結果をコピーしました");
+
+renderQuestion();
+</script>
+</body>
+</html>
