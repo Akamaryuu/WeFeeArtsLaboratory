@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>情報・コンテンツ・スキルのネットワーク図 | 木内 和也（赤魔龍）</title>
+<meta name="description" content="フルスタックエンジニア／IT講師・木内 和也（赤魔龍）の、スキル・テーマ・コンテンツのつながりを3Dネットワーク図で可視化。教える・作る・つなぐを核に、新人研修、ナルコレプシーと働き方、ゲーム、AI活用がどう結びつくか。" />
+<meta property="og:title" content="情報・コンテンツ・スキルのネットワーク図 | 木内 和也（赤魔龍）" />
+<meta property="og:description" content="教える・作る・つなぐを核に、スキル・テーマ・コンテンツのつながりを3Dで可視化したネットワーク図です。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://akamaryuu.github.io/WeFeeArtsLaboratory/network-map/" />
+<meta property="og:image" content="https://akamaryuu.github.io/WeFeeArtsHub/assets/ogp/laboratory.jpg" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GS730LWDG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0GS730LWDG');
+</script>
+<style>
+  :root {
+    --bg-panel: rgba(20, 25, 42, 0.86);
+    --border-panel: rgba(130, 150, 215, 0.25);
+    --text-main: #eef1fa;
+    --text-muted: #9aa3b8;
+    --accent: #7dd3fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: radial-gradient(1200px 800px at 50% 30%, #1b2140 0%, #0b0e1a 60%, #070912 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header { padding: 18px 24px 6px; position: relative; z-index: 2; }
+  header h1 { font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; letter-spacing: .04em; }
+  header p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+    padding: 8px 24px 10px; position: relative; z-index: 2;
+  }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+  .filter-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: inherit; border-radius: 999px; padding: 4px 10px;
+    font-size: 12px; cursor: pointer; transition: all .2s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .filter-btn::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--dot-color, var(--accent));
+    box-shadow: 0 0 8px var(--dot-color, var(--accent));
+  }
+  .filter-btn.active {
+    background: rgba(125, 211, 252, 0.18);
+    border-color: var(--accent); color: #fff;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ctrl-input, .ctrl-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-panel);
+    color: var(--text-main); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; outline: none;
+  }
+  .ctrl-input { width: 165px; }
+  .ctrl-input:focus { border-color: var(--accent); }
+  .ctrl-btn { cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+  .ctrl-btn:hover { background: rgba(125, 211, 252, 0.16); border-color: var(--accent); }
+  #wrap { display: flex; flex-wrap: wrap; position: relative; z-index: 2; align-items: flex-start; }
+  #stage { flex: 1 1 640px; min-width: 280px; position: relative; }
+  canvas#view { width: 100%; height: 620px; display: block; touch-action: none; cursor: grab; }
+  canvas#view.dragging { cursor: grabbing; }
+  canvas#view.hovering { cursor: pointer; }
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 20;
+    background: rgba(12, 16, 30, 0.94);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    border-radius: 10px; padding: 8px 12px; max-width: 260px;
+    font-size: 12px; line-height: 1.5;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  #tooltip.visible { opacity: 1; transform: translateY(0); }
+  #tooltip .tt-kind { font-size: 10px; color: var(--accent); letter-spacing: .08em; }
+  #tooltip .tt-title { font-weight: 700; font-size: 13px; margin: 2px 0; }
+  #tooltip .tt-desc { color: var(--text-muted); }
+  #panel { flex: 0 1 350px; width: 350px; max-width: 100%; padding: 8px 24px 16px 8px; }
+  #panel .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-panel);
+    border-radius: 14px; padding: 18px; backdrop-filter: blur(8px);
+  }
+  #panel .kind { font-size: 11px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+  #panel h2 { font-size: 18px; margin: 6px 0 8px; }
+  #panel p { font-size: 14px; line-height: 1.7; color: #c6ccdd; }
+  #panel .sub-label { font-size: 11px; color: var(--text-muted); margin-top: 14px; margin-bottom: 6px; letter-spacing: .06em; }
+  .related-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .related-chip {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text-main); border-radius: 8px;
+    padding: 4px 9px; font-size: 12px; cursor: pointer; transition: all .2s ease;
+  }
+  .related-chip:hover { border-color: var(--accent); background: rgba(125,211,252,0.16); }
+  #panel .links { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  #panel a { color: var(--accent); font-size: 13px; text-decoration: none; }
+  #panel a:hover { text-decoration: underline; }
+  .fade { animation: fadein .4s ease both; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  footer { padding: 10px 24px 24px; font-size: 12px; color: #6b7390; position: relative; z-index: 2; }
+  #stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  @media (max-width: 768px) {
+    header, .toolbar, footer { padding-left: 14px; padding-right: 14px; }
+    canvas#view { height: 420px; }
+    #panel { flex: 1 1 100%; width: 100%; padding: 8px 14px 16px; }
+    .ctrl-input { width: 130px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<header>
+  <h1>情報・コンテンツ・スキルのネットワーク図</h1>
+  <p>木内 和也（赤魔龍）— クリックで正面回転＆中央フォーカス／ドラッグで回転／ホイール・ボタンでズーム</p>
+</header>
+<div class="toolbar">
+  <div class="legend" id="legend"></div>
+  <div class="controls">
+    <input type="search" id="search-input" class="ctrl-input" placeholder="ノードを検索...">
+    <button type="button" id="zoom-in" class="ctrl-btn" title="拡大">＋</button>
+    <button type="button" id="zoom-out" class="ctrl-btn" title="縮小">－</button>
+    <button type="button" id="reset-view" class="ctrl-btn">中心に戻る</button>
+  </div>
+</div>
+<div id="wrap">
+  <div id="stage"><canvas id="view"></canvas></div>
+  <aside id="panel">
+    <div class="card" id="card">
+      <div class="kind" id="p-kind">LOADING</div>
+      <h2 id="p-title">データ読み込み中...</h2>
+      <p id="p-desc">外部の network.json を確認しています。</p>
+      <div class="sub-label">関連ノード</div>
+      <div class="related-list" id="p-related"></div>
+      <div class="links" id="p-links"></div>
+    </div>
+  </aside>
+</div>
+<div id="tooltip">
+  <div class="tt-kind" id="tt-kind"></div>
+  <div class="tt-title" id="tt-title"></div>
+  <div class="tt-desc" id="tt-desc"></div>
+</div>
+<footer id="footer-status">情報・コンテンツ・スキルのネットワーク図 — 木内 和也（赤魔龍）</footer>
+
+<script type="application/json" id="network-data">
+{
+  "kinds": {
+    "center": {
+      "label": "中心",
+      "color": "#ffd166",
+      "r": 26
+    },
+    "pillar": {
+      "label": "柱",
+      "color": "#7dd3fc",
+      "r": 21
+    },
+    "theme": {
+      "label": "テーマ",
+      "color": "#c4b5fd",
+      "r": 18
+    },
+    "skill": {
+      "label": "スキル",
+      "color": "#86efac",
+      "r": 13
+    },
+    "content": {
+      "label": "コンテンツ",
+      "color": "#fda4af",
+      "r": 14
+    }
+  },
+  "shells": {
+    "center": 0,
+    "pillar": 150,
+    "theme": 235,
+    "skill": 320,
+    "content": 320
+  },
+  "nodes": [
+    [
+      "me",
+      "center",
+      "木内 和也（赤魔龍）",
+      "フルスタックエンジニア／IT講師。東京のベンチャーでBtoC営業から始め、システムを自作しながらエンジニアへ転身して約20年。核は「教える・作る・つなぐ」。思考は収集→解釈→伝達の構造で回す。",
+      []
+    ],
+    [
+      "teach",
+      "pillar",
+      "教える",
+      "実績53件、圧倒的に教育系（求職者支援訓練・新人研修）。最大128名クラス、職業訓練指導員（情報）。カリキュラム設計から能力試験の設計、チームリードまで担う。",
+      []
+    ],
+    [
+      "make",
+      "pillar",
+      "作る",
+      "システム、教材、診断アプリ、ブラウザゲーム。手を動かして形にし、公開して使ってもらうところまでが一連の流れ。",
+      []
+    ],
+    [
+      "connect",
+      "pillar",
+      "つなぐ",
+      "人と人、テーマとテーマをつなぐ。WeFeeArtsというギルド名で20年活動してきた。コミュニティ構想の核。",
+      []
+    ],
+    [
+      "shinjin",
+      "theme",
+      "新人研修",
+      "配属・受け入れ、入社前の心得。4月シーズンに向けたnoteシリーズを進行中。読者は新人本人と、受け入れる側の両方。",
+      []
+    ],
+    [
+      "narco",
+      "theme",
+      "ナルコレプシーと働き方",
+      "高校時代からのナルコレプシー。「居眠り」から入る情報発信で、仕様書として特性を説明し、働き方を設計する方法を伝える。病名を知らない人に届く言葉で書く。",
+      []
+    ],
+    [
+      "game",
+      "theme",
+      "ゲーム",
+      "拠点づくりが生涯の核。Starbound、Minecraft、No Man's Sky、Avorion。考えるゲーム、調査と組み合わせを報いるシステムが好き。",
+      []
+    ],
+    [
+      "ai",
+      "theme",
+      "AI活用",
+      "アイデアはGemini、実行はClaude。多AI体制で発信を広げる。AIへの指示も評価も、結局は言葉の力が決める。",
+      []
+    ],
+    [
+      "vocab",
+      "theme",
+      "ボキャブラリーと構造化",
+      "知らなければ調べられない。病名もエラー文のキーワードも同じ。言葉を持つことが、検索・説明・AI活用すべての入口になる。",
+      []
+    ],
+    [
+      "java",
+      "skill",
+      "Java",
+      "企画・指導可能レベル。新人研修の主戦場の一つ。",
+      []
+    ],
+    [
+      "php",
+      "skill",
+      "PHP",
+      "企画・指導可能レベル。Web開発の入門から実務まで。",
+      []
+    ],
+    [
+      "python",
+      "skill",
+      "Python",
+      "企画・指導可能レベル。自動化やツール作りにも使う。",
+      []
+    ],
+    [
+      "js",
+      "skill",
+      "JavaScript",
+      "企画・指導可能レベル。ブラウザゲームや診断アプリの制作にも使う。",
+      []
+    ],
+    [
+      "server",
+      "skill",
+      "サーバー構築",
+      "RHEL9、シェルスクリプト、AWS、Docker/Kubernetes。大手企業のサーバー構築実績あり（2025年）。",
+      []
+    ],
+    [
+      "curriculum",
+      "skill",
+      "カリキュラム設計",
+      "研修企画、演習設計、能力試験の設計、講師用台本。教材の骨子作りが得意領域。",
+      []
+    ],
+    [
+      "note",
+      "content",
+      "note",
+      "木内 和也（赤魔龍）｜WeFeeArts。講師の現場から／ギルド日誌／赤魔龍の雑記。新人研修シリーズとAI活用の記録を発信中。",
+      [
+        [
+          "note.com/wefeearts",
+          "https://note.com/wefeearts"
+        ]
+      ]
+    ],
+    [
+      "blog",
+      "content",
+      "ブログ「赤魔龍の工房」",
+      "ゲームと制作の記録。『Starbound冒険日記』連載中。旧ブログ記事のリマスターも進行中。",
+      [
+        [
+          "WeFeeArtsBlogs",
+          "https://akamaryuu.github.io/WeFeeArtsBlogs/"
+        ]
+      ]
+    ],
+    [
+      "diag",
+      "content",
+      "診断アプリ",
+      "年末年始の「休み方・回復作戦」診断。3つの質問で回復戦略を提案する、遊ぶ教材の入口。",
+      [
+        [
+          "診断ページ",
+          "https://akamaryuu.github.io/WeFeeArtsLaboratory/nenmatsu-diagnosis/"
+        ]
+      ]
+    ],
+    [
+      "material",
+      "content",
+      "無料教材（予定）",
+      "新人向け／プログラミング入門の2案。無料公開で名前を売り、有料教材への導線にする。",
+      []
+    ],
+    [
+      "games",
+      "content",
+      "ゲーム作品",
+      "魔女の工房（放置ゲーム）、神託の一枚、ミニゲーム群。調査・組み合わせ・解明を報いる設計。",
+      []
+    ],
+    [
+      "platform",
+      "content",
+      "講師プラットフォーム（予定）",
+      "講師プラットフォームへの招待あり。販売・集客・決済はプラットフォーム側が担い、本人は教材作りに集中する形。",
+      []
+    ],
+    [
+      "workstyle",
+      "theme",
+      "働き方の設計・仕様書化",
+      "常駐の限界から、非同期・成果物・スポット支援へ。自分の「取扱説明書」で現場と事前に合意する働き方の設計。",
+      []
+    ],
+    [
+      "rescue",
+      "theme",
+      "現場・新人の立て直し",
+      "研修後に詰まった現場や停滞案件へ短期で入り、仕組みと教育で立て直す。講師と現役SEの両刀が武器。",
+      []
+    ],
+    [
+      "translation",
+      "skill",
+      "構造化・翻訳力",
+      "収集→解釈→伝達。専門知識や個人の特性を、相手が動ける言葉に翻訳する力。",
+      []
+    ],
+    [
+      "automation",
+      "skill",
+      "業務自動化・ツール化",
+      "Excel VBA、GAS、シェルスクリプト等。反復作業は仕組みで消す。苦手な事務こそ自動化の対象。",
+      []
+    ],
+    [
+      "spec_doc",
+      "content",
+      "稼働・集中仕様書（構想）",
+      "集中時間帯・得意領域・非同期ルールを明文化した、案件交渉用の事前提示ドキュメント。配慮のお願いではなく、最高のパフォーマンスを出すための稼働条件として出す。",
+      []
+    ],
+    [
+      "guild",
+      "content",
+      "WeFeeArts ギルド（構想）",
+      "教材読者やゲーム制作仲間がゆるく集まる拠点。完成させない試作を持ち寄る、運営コストの低い場を目指す。",
+      []
+    ]
+  ],
+  "edges": [
+    [
+      "me",
+      "teach"
+    ],
+    [
+      "me",
+      "make"
+    ],
+    [
+      "me",
+      "connect"
+    ],
+    [
+      "teach",
+      "shinjin"
+    ],
+    [
+      "teach",
+      "vocab"
+    ],
+    [
+      "teach",
+      "curriculum"
+    ],
+    [
+      "make",
+      "game"
+    ],
+    [
+      "make",
+      "ai"
+    ],
+    [
+      "make",
+      "js"
+    ],
+    [
+      "make",
+      "server"
+    ],
+    [
+      "connect",
+      "narco"
+    ],
+    [
+      "connect",
+      "game"
+    ],
+    [
+      "connect",
+      "note"
+    ],
+    [
+      "vocab",
+      "ai"
+    ],
+    [
+      "vocab",
+      "shinjin"
+    ],
+    [
+      "vocab",
+      "narco"
+    ],
+    [
+      "shinjin",
+      "note"
+    ],
+    [
+      "shinjin",
+      "material"
+    ],
+    [
+      "shinjin",
+      "curriculum"
+    ],
+    [
+      "narco",
+      "note"
+    ],
+    [
+      "ai",
+      "note"
+    ],
+    [
+      "ai",
+      "diag"
+    ],
+    [
+      "game",
+      "blog"
+    ],
+    [
+      "game",
+      "games"
+    ],
+    [
+      "game",
+      "diag"
+    ],
+    [
+      "teach",
+      "platform"
+    ],
+    [
+      "material",
+      "platform"
+    ],
+    [
+      "java",
+      "teach"
+    ],
+    [
+      "php",
+      "teach"
+    ],
+    [
+      "python",
+      "teach"
+    ],
+    [
+      "js",
+      "teach"
+    ],
+    [
+      "blog",
+      "connect"
+    ],
+    [
+      "diag",
+      "connect"
+    ],
+    [
+      "curriculum",
+      "material"
+    ],
+    [
+      "js",
+      "games"
+    ],
+    [
+      "js",
+      "diag"
+    ],
+    [
+      "narco",
+      "diag"
+    ],
+    [
+      "connect",
+      "workstyle"
+    ],
+    [
+      "narco",
+      "workstyle"
+    ],
+    [
+      "workstyle",
+      "spec_doc"
+    ],
+    [
+      "teach",
+      "rescue"
+    ],
+    [
+      "make",
+      "rescue"
+    ],
+    [
+      "rescue",
+      "curriculum"
+    ],
+    [
+      "teach",
+      "translation"
+    ],
+    [
+      "vocab",
+      "translation"
+    ],
+    [
+      "server",
+      "automation"
+    ],
+    [
+      "python",
+      "automation"
+    ],
+    [
+      "connect",
+      "guild"
+    ],
+    [
+      "games",
+      "guild"
+    ],
+    [
+      "material",
+      "guild"
+    ]
+  ]
+}
+</script>
+
+<script>
+const EXTERNAL_DATA_URL = "./network.json";
+let KIND = {};
+let SHELL = {};
+let NODES = [];
+let EDGES = [];
+let byId = {};
+const footerStatusEl = document.getElementById("footer-status");
+
+function validateNetworkData(data) {
+  return Boolean(
+    data && typeof data === "object" &&
+    data.kinds && typeof data.kinds === "object" &&
+    Array.isArray(data.nodes) && data.nodes.length > 0 &&
+    Array.isArray(data.edges)
+  );
+}
+function applyNetworkData(data, sourceLabel) {
+  KIND = data.kinds;
+  SHELL = data.shells || {};
+  const counters = {};
+  NODES = data.nodes.map(([id, kind, name, desc, links], i) => {
+    const kindCfg = KIND[kind] || { label: kind, color: "#7dd3fc", r: 15 };
+    const idx = counters[kind] = (counters[kind] || 0) + 1;
+    const total = data.nodes.filter(r => r[1] === kind).length;
+    const phi = Math.acos(1 - 2 * (idx - 0.5) / Math.max(total, 1));
+    const theta = idx * 2.39996 + (kind === "content" ? 1.3 : 0);
+    const R = SHELL[kind] ?? 240;
+    return {
+      id, kind, name, desc: desc || "",
+      links: Array.isArray(links) ? links : [],
+      x: R * Math.sin(phi) * Math.cos(theta),
+      y: R * Math.cos(phi) * 0.82,
+      z: R * Math.sin(phi) * Math.sin(theta),
+      r: kindCfg.r || 15, phase: i * 0.7,
+      _sx: -9999, _sy: -9999, _r: 12
+    };
+  });
+  EDGES = data.edges.filter(([a, b]) =>
+    NODES.some(n => n.id === a) && NODES.some(n => n.id === b));
+  byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+  activeKind = "all";
+  buildLegend();
+  const initialId = byId["me"] ? "me" : NODES[0].id;
+  select(initialId, true);
+  footerStatusEl.textContent = `データソース: ${sourceLabel}（ノード ${NODES.length} / エッジ ${EDGES.length}）`;
+}
+function getFallbackData() {
+  const rawEl = document.getElementById("network-data");
+  if (!rawEl) throw new Error("内蔵JSON要素が見つかりません。");
+  const parsed = JSON.parse(rawEl.textContent);
+  if (!validateNetworkData(parsed)) throw new Error("内蔵JSONの構造が不正です。");
+  return parsed;
+}
+async function fetchExternalNetworkData(url = EXTERNAL_DATA_URL) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status} (${response.statusText})`);
+  const parsed = await response.json();
+  if (!validateNetworkData(parsed)) {
+    throw new Error("外部JSONの必須フィールド（kinds / nodes / edges）が不足しています。");
+  }
+  return parsed;
+}
+async function initNetwork() {
+  try {
+    const externalData = await fetchExternalNetworkData(EXTERNAL_DATA_URL);
+    applyNetworkData(externalData, `外部ファイル (${EXTERNAL_DATA_URL})`);
+  } catch (err) {
+    console.warn("[network.json 読み込み失敗・内蔵JSONへフォールバック]:", err);
+    try {
+      applyNetworkData(getFallbackData(), "内蔵JSON（フォールバック）");
+    } catch (fallbackErr) {
+      console.error("[フォールバックJSON読み込み失敗]:", fallbackErr);
+      document.getElementById("p-kind").textContent = "ERROR";
+      document.getElementById("p-title").textContent = "データを読み込めませんでした";
+      document.getElementById("p-desc").textContent = String(fallbackErr.message || fallbackErr);
+    }
+  }
+}
+
+let activeKind = "all";
+let searchQuery = "";
+const legendEl = document.getElementById("legend");
+function buildLegend() {
+  legendEl.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = "filter-btn active";
+  allBtn.dataset.kind = "all";
+  allBtn.style.setProperty("--dot-color", "#e2e8f0");
+  allBtn.textContent = "すべて";
+  legendEl.appendChild(allBtn);
+  Object.entries(KIND).forEach(([k, cfg]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-btn";
+    btn.dataset.kind = k;
+    btn.style.setProperty("--dot-color", cfg.color);
+    btn.textContent = cfg.label;
+    legendEl.appendChild(btn);
+  });
+  legendEl.onclick = (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
+    activeKind = btn.dataset.kind;
+    legendEl.querySelectorAll(".filter-btn").forEach(b =>
+      b.classList.toggle("active", b.dataset.kind === activeKind));
+  };
+}
+
+const searchInput = document.getElementById("search-input");
+searchInput.addEventListener("input", (e) => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  if (!searchQuery) return;
+  const hit = NODES.find(n =>
+    n.name.toLowerCase().includes(searchQuery) ||
+    n.desc.toLowerCase().includes(searchQuery));
+  if (hit) select(hit.id, false);
+});
+
+function isNodeMatched(n) {
+  const kindOk = activeKind === "all" || n.kind === activeKind;
+  if (!searchQuery) return kindOk;
+  const textOk = n.name.toLowerCase().includes(searchQuery) || n.desc.toLowerCase().includes(searchQuery);
+  return kindOk && textOk;
+}
+
+const cv = document.getElementById("view");
+const ctx = cv.getContext("2d");
+const stageEl = document.getElementById("stage");
+let W = 960, H = 620, CX = W / 2, CY = H / 2, FOV = 900;
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  W = Math.max(280, rect.width || stageEl.clientWidth || 960);
+  H = Math.max(320, rect.height || 620);
+  CX = W / 2; CY = H / 2;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+const INITIAL_VIEW = { yaw: 0.65, pitch: 0.42, zoom: 0.92 };
+let yaw = INITIAL_VIEW.yaw, pitch = INITIAL_VIEW.pitch, tYaw = yaw, tPitch = pitch;
+function normalizeAngleDiff(target, current) {
+  let diff = target - current;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return current + diff;
+}
+let focus = { x: 0, y: 0, z: 0 }, tFocus = { x: 0, y: 0, z: 0 };
+let zoom = INITIAL_VIEW.zoom, tZoom = INITIAL_VIEW.zoom;
+let selected = "me", hovered = null;
+let dragging = false, lastX = 0, lastY = 0, moved = 0, idle = 0;
+
+function setZoom(nextZoom) {
+  tZoom = Math.max(0.55, Math.min(2.2, nextZoom));
+  idle = 0;
+}
+document.getElementById("zoom-in").addEventListener("click", () => setZoom(tZoom * 1.18));
+document.getElementById("zoom-out").addEventListener("click", () => setZoom(tZoom / 1.18));
+document.getElementById("reset-view").addEventListener("click", () => {
+  activeKind = "all"; searchQuery = ""; searchInput.value = "";
+  legendEl.querySelectorAll(".filter-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.kind === "all"));
+  tYaw = normalizeAngleDiff(INITIAL_VIEW.yaw, yaw);
+  tPitch = normalizeAngleDiff(INITIAL_VIEW.pitch, pitch);
+  tZoom = INITIAL_VIEW.zoom;
+  const targetId = byId["me"] ? "me" : (NODES[0] && NODES[0].id);
+  if (targetId) select(targetId, true);
+});
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setZoom(tZoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+}, { passive: false });
+
+function rotate(p) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x = p.x - focus.x, y = p.y - focus.y, z = p.z - focus.z;
+  const x1 = x * cy + z * sy;
+  const z1 = -x * sy + z * cy;
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  return { x: x1, y: y2, z: z2 };
+}
+function project(p, t, n) {
+  const bob = Math.sin(t / 1500 + (n ? n.phase : 0)) * 4;
+  const effectiveFov = FOV * zoom;
+  const s = effectiveFov / (FOV + p.z + 420);
+  return { sx: CX + p.x * s, sy: CY + (p.y + bob) * s, s, z: p.z };
+}
+
+function draw(t) {
+  yaw += (tYaw - yaw) * 0.06;
+  pitch += (tPitch - pitch) * 0.06;
+  focus.x += (tFocus.x - focus.x) * 0.06;
+  focus.y += (tFocus.y - focus.y) * 0.06;
+  focus.z += (tFocus.z - focus.z) * 0.06;
+  zoom += (tZoom - zoom) * 0.08;
+  if (!dragging && ++idle > 260) tYaw += 0.0014;
+  ctx.clearRect(0, 0, W, H);
+  if (NODES.length === 0) { requestAnimationFrame(draw); return; }
+  const proj = {};
+  NODES.forEach(n => { proj[n.id] = project(rotate(n), t, n); });
+  const near = new Set([selected]);
+  EDGES.forEach(([a, b]) => {
+    if (a === selected || b === selected) { near.add(a); near.add(b); }
+  });
+  const sortedEdges = [...EDGES].sort((e1, e2) =>
+    (proj[e2[0]].z + proj[e2[1]].z) - (proj[e1[0]].z + proj[e1[1]].z));
+  ctx.lineCap = "round";
+  for (let idx = 0; idx < sortedEdges.length; idx++) {
+    const [a, b] = sortedEdges[idx];
+    const A = proj[a], B = proj[b];
+    const hl = a === selected || b === selected;
+    const bothMatched = isNodeMatched(byId[a]) && isNodeMatched(byId[b]);
+    const depth = Math.max(0.12, Math.min(0.85, 1 - (A.z + B.z + 640) / 1280));
+    ctx.beginPath();
+    ctx.moveTo(A.sx, A.sy);
+    ctx.lineTo(B.sx, B.sy);
+    ctx.strokeStyle = hl
+      ? "rgba(255, 209, 102, 0.95)"
+      : `rgba(110, 130, 200, ${depth * (near.has(a) && near.has(b) ? 0.8 : 0.32) * (bothMatched ? 1 : 0.25)})`;
+    ctx.lineWidth = hl ? 2.4 : 1.2;
+    ctx.setLineDash(hl ? [7, 6] : [4, 7]);
+    ctx.lineDashOffset = -t / 28;
+    if (hl) { ctx.shadowColor = "rgba(255, 209, 102, 0.9)"; ctx.shadowBlur = 8; }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    if (hl) {
+      const fromSelected = a === selected;
+      const startP = fromSelected ? A : B;
+      const endP = fromSelected ? B : A;
+      const progress = ((t * 0.00065 + idx * 0.19) % 1 + 1) % 1;
+      const px = startP.sx + (endP.sx - startP.sx) * progress;
+      const py = startP.sy + (endP.sy - startP.sy) * progress;
+      const pktGrad = ctx.createRadialGradient(px, py, 0, px, py, 9);
+      pktGrad.addColorStop(0, "#ffffff");
+      pktGrad.addColorStop(0.45, "#ffd166");
+      pktGrad.addColorStop(1, "rgba(255, 209, 102, 0)");
+      ctx.fillStyle = pktGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.setLineDash([]);
+  const sortedNodes = [...NODES].sort((a, b) => proj[b.id].z - proj[a.id].z);
+  for (const n of sortedNodes) {
+    const p = proj[n.id];
+    const matched = isNodeMatched(n);
+    const dim = !near.has(n.id) || !matched;
+    const isSel = n.id === selected;
+    const isHov = hovered && hovered.id === n.id;
+    const alpha = !matched ? 0.14
+      : dim ? 0.32
+      : Math.max(0.5, Math.min(1, 1.15 - (p.z + 320) / 900));
+    const scaleBoost = isSel ? 1.32 : isHov ? 1.18 : 1;
+    const r = Math.max(5, n.r * p.s * scaleBoost);
+    const pulse = 1 + 0.16 * Math.sin(t / 620 + n.phase);
+    const color = (KIND[n.kind] || {}).color || "#7dd3fc";
+    ctx.globalAlpha = alpha;
+    const halo = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r * 2.4 * pulse);
+    halo.addColorStop(0, color + "66");
+    halo.addColorStop(1, color + "00");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r * 2.4 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    const g = ctx.createRadialGradient(p.sx - r * 0.35, p.sy - r * 0.4, r * 0.1, p.sx, p.sy, r);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.35, color);
+    g.addColorStop(1, color + "88");
+    ctx.fillStyle = g;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = isSel ? 26 : isHov ? 20 : 12;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = isHov ? "#ffffff" : "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = isHov ? 2 : 1.4;
+    ctx.stroke();
+    if ((p.z < 260 || isSel || isHov) && matched) {
+      const fontSize = Math.max(11, Math.min(16, 13 * p.s * (isSel || isHov ? 1.1 : 1)));
+      ctx.font = `${isSel || isHov ? 700 : 400} ${fontSize}px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(7, 9, 18, 0.92)";
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(n.name, p.sx, p.sy + r + 16);
+      ctx.fillStyle = "#eef1fa";
+      ctx.fillText(n.name, p.sx, p.sy + r + 16);
+    }
+    ctx.globalAlpha = 1;
+    n._sx = p.sx; n._sy = p.sy; n._r = r;
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+const relatedEl = document.getElementById("p-related");
+function updatePanel(n) {
+  const card = document.getElementById("card");
+  card.classList.remove("fade");
+  void card.offsetWidth;
+  card.classList.add("fade");
+  document.getElementById("p-kind").textContent = (KIND[n.kind] || {}).label || n.kind;
+  document.getElementById("p-title").textContent = n.name;
+  document.getElementById("p-desc").textContent = n.desc;
+  const neighborIds = new Set();
+  EDGES.forEach(([a, b]) => {
+    if (a === n.id) neighborIds.add(b);
+    if (b === n.id) neighborIds.add(a);
+  });
+  relatedEl.innerHTML = "";
+  if (neighborIds.size === 0) {
+    relatedEl.innerHTML = `<span style="font-size:12px;color:var(--text-muted)">接続ノードなし</span>`;
+  } else {
+    neighborIds.forEach(nid => {
+      const target = byId[nid];
+      if (!target) return;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "related-chip";
+      chip.textContent = target.name;
+      chip.addEventListener("click", () => select(target.id, true));
+      relatedEl.appendChild(chip);
+    });
+  }
+  const links = document.getElementById("p-links");
+  links.innerHTML = "";
+  (n.links || []).forEach(([label, url]) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label + " ↗";
+    links.appendChild(a);
+  });
+}
+
+function select(id, recenter = true) {
+  const n = byId[id];
+  if (!n) return;
+  selected = id;
+  idle = 0;
+  if (recenter) {
+    // 中心ノード（原点）は正面方向が定まらないため、現在のカメラ角度を維持する
+    if (Math.hypot(n.x, n.y, n.z) > 1) {
+      const rawYaw = Math.atan2(-n.x, n.z) + Math.PI;
+      tYaw = normalizeAngleDiff(rawYaw, yaw);
+      const horiz = Math.hypot(n.x, n.z);
+      tPitch = normalizeAngleDiff(Math.atan2(n.y, horiz), pitch);
+    }
+    tFocus = { x: n.x, y: n.y, z: n.z };
+  }
+  updatePanel(n);
+}
+
+function pickNodeAtClient(clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  const mx = clientX - rect.left;
+  const my = clientY - rect.top;
+  let best = null, bestD = 1e9;
+  for (const n of NODES) {
+    const d = Math.hypot(n._sx - mx, n._sy - my);
+    if (d < Math.max(n._r + 8, 22) && d < bestD) {
+      best = n;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+const tooltip = document.getElementById("tooltip");
+const ttKind = document.getElementById("tt-kind");
+const ttTitle = document.getElementById("tt-title");
+const ttDesc = document.getElementById("tt-desc");
+function updateTooltip(n, clientX, clientY) {
+  if (!n || dragging) {
+    tooltip.classList.remove("visible");
+    cv.classList.toggle("hovering", false);
+    return;
+  }
+  cv.classList.toggle("hovering", true);
+  ttKind.textContent = (KIND[n.kind] || {}).label || n.kind;
+  ttTitle.textContent = n.name;
+  ttDesc.textContent = n.desc;
+  const pad = 14;
+  const left = Math.min(window.innerWidth - 275, Math.max(10, clientX + pad));
+  const top = Math.min(window.innerHeight - 120, Math.max(10, clientY + pad));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+  tooltip.classList.add("visible");
+}
+
+cv.addEventListener("pointerdown", (ev) => {
+  dragging = true;
+  moved = 0;
+  lastX = ev.clientX;
+  lastY = ev.clientY;
+  idle = 0;
+  cv.classList.add("dragging");
+  tooltip.classList.remove("visible");
+});
+window.addEventListener("pointermove", (ev) => {
+  if (dragging) {
+    const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    tYaw += dx * 0.006;
+    tPitch += dy * 0.006;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    idle = 0;
+    return;
+  }
+  const rect = cv.getBoundingClientRect();
+  const inside = ev.clientX >= rect.left && ev.clientX <= rect.right &&
+                 ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+  if (!inside) {
+    hovered = null;
+    updateTooltip(null, ev.clientX, ev.clientY);
+    return;
+  }
+  hovered = pickNodeAtClient(ev.clientX, ev.clientY);
+  updateTooltip(hovered, ev.clientX, ev.clientY);
+});
+window.addEventListener("pointerup", (ev) => {
+  if (dragging && moved < 6) {
+    const n = pickNodeAtClient(ev.clientX, ev.clientY);
+    if (n) select(n.id, true);
+  }
+  dragging = false;
+  cv.classList.remove("dragging");
+});
+
+initNetwork();
+
+const sc = document.getElementById("stars");
+const sctx = sc.getContext("2d");
+let stars = [];
+function resizeStars() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sc.width = Math.round(window.innerWidth * dpr);
+  sc.height = Math.round(window.innerHeight * dpr);
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: 130 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.4 + 0.3,
+    s: Math.random() * 0.25 + 0.05,
+    p: Math.random() * 6.28
+  }));
+}
+resizeStars();
+window.addEventListener("resize", resizeStars);
+(function drawStars(t) {
+  sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  for (const s of stars) {
+    s.y -= s.s;
+    if (s.y < -2) s.y = window.innerHeight + 2;
+    const a = 0.35 + 0.35 * Math.sin(t / 900 + s.p);
+    sctx.beginPath();
+    sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sctx.fillStyle = `rgba(200, 215, 255, ${a})`;
+    sctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+})(0);
+</script>
+</body>
+</html>
