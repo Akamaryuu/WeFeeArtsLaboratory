@@ -383,12 +383,12 @@ async function copyText(text, msg) {
 }
 
 function radarSVG(scores) {
-  const cx = 130, cy = 118, R = 82;
+  const cx = 160, cy = 122, R = 78;
   const pt = (i, r) => {
     const a = -Math.PI / 2 + i * Math.PI / 2;
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
-  let s = `<svg viewBox="0 0 260 236" width="100%" role="img" aria-label="4軸レーダーチャート">`;
+  let s = `<svg viewBox="0 0 320 244" width="100%" role="img" aria-label="4軸レーダーチャート">`;
   [0.25, 0.5, 0.75, 1].forEach(f => {
     const pts = [0,1,2,3].map(i => pt(i, R * f).join(",")).join(" ");
     s += `<polygon points="${pts}" fill="none" stroke="rgba(125,211,252,.18)" />`;
@@ -403,10 +403,12 @@ function radarSVG(scores) {
     const [x, y] = pt(i, R * Math.max(v, 0.04));
     s += `<circle cx="${x}" cy="${y}" r="4" fill="#22d3ee" />`;
   });
-  const labelPos = [[cx, cy - R - 12, "middle"], [cx + R + 8, cy + 4, "start"], [cx, cy + R + 20, "middle"], [cx - R - 8, cy + 4, "end"]];
-  AXES.forEach((label, i) => {
+  const SHORT_AXES = ["文脈設計力", "検証・批判", "対話深化力", "オフロード健全度"];
+  const labelPos = [[cx, cy - R - 26, "middle"], [cx + R + 10, cy - 2, "start"], [cx, cy + R + 22, "middle"], [cx - R - 10, cy - 2, "end"]];
+  SHORT_AXES.forEach((label, i) => {
     const [x, y, anchor] = labelPos[i];
-    s += `<text x="${x}" y="${y}" text-anchor="${anchor}">${label} ${Math.round(scores[i] * 100)}</text>`;
+    s += `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
+    s += `<text x="${x}" y="${y + 16}" text-anchor="${anchor}" style="fill:#e8eefc;font-weight:700">${Math.round(scores[i] * 100)}</text>`;
   });
   return s + "</svg>";
 }
