@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>運動不足対策ランダム | 何気ない運動を、ランダムに</title>
+<meta name="description" content="椅子・座椅子・立つ・歩く・目の運動。カテゴリを選んでボタンを押すと、何気ない運動がランダムに出てきます。" />
+<meta property="og:title" content="運動不足対策ランダム | 何気ない運動を、ランダムに" />
+<meta property="og:description" content="カテゴリを選んで押すだけ。座ったまま・立ったままできる何気ない運動がランダムに出てきます。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://akamaryuu.github.io/WeFeeArtsLaboratory/nagara-exercise/" />
+<meta property="og:image" content="https://akamaryuu.github.io/WeFeeArtsHub/assets/ogp/laboratory.jpg" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GS730LWDG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0GS730LWDG');
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #07140f; --panel: rgba(16, 38, 30, .85); --panel2: rgba(22, 52, 41, .9);
+    --ink: #e9f7ef; --muted: #9db8a9; --line: rgba(52, 211, 153, .22);
+    --green: #34d399; --lime: #a3e635; --cyan: #22d3ee; --amber: #fbbf24;
+  }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(52,211,153,.16), transparent 60%),
+      radial-gradient(900px 600px at 90% 0%, rgba(163,230,53,.12), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(34,211,238,.10), transparent 60%),
+      var(--bg);
+    color: var(--ink); min-height: 100vh; padding: 28px 16px 60px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .18em; color: var(--green);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; margin-bottom: 14px;
+    background: rgba(52,211,153,.07);
+  }
+  h1 {
+    font-size: clamp(26px, 6vw, 40px); line-height: 1.25; font-weight: 800;
+    background: linear-gradient(92deg, #e9f7ef 10%, var(--green) 50%, var(--lime) 85%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { color: var(--muted); margin-top: 12px; line-height: 1.8; font-size: 15px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .cat {
+    cursor: pointer; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 700;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line); transition: .15s;
+  }
+  .cat:hover { color: var(--ink); border-color: var(--green); }
+  .cat.active { background: linear-gradient(92deg, var(--green), var(--lime)); color: #07140f; border-color: transparent; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 28px 24px; backdrop-filter: blur(10px); text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+    min-height: 300px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .ex-cat { font-size: 12px; letter-spacing: .2em; color: var(--green); margin-bottom: 10px; }
+  .ex-name { font-size: clamp(28px, 7vw, 40px); font-weight: 800; line-height: 1.3; margin-bottom: 14px; }
+  .ex-how { color: #cfe8da; font-size: 16px; line-height: 1.9; }
+  .ex-meta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .chip { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+  .chip b { color: var(--ink); }
+  .timer { font-size: 44px; font-weight: 800; margin-top: 18px; font-variant-numeric: tabular-nums; color: var(--lime); min-height: 54px; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  button.primary, button.ghost {
+    cursor: pointer; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: 800;
+  }
+  button.primary { background: linear-gradient(92deg, var(--green), var(--lime)); color: #07140f; border: none; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  button.ghost:disabled { opacity: .35; cursor: default; }
+  .count { text-align: center; color: var(--muted); margin-top: 20px; font-size: 14px; }
+  .count b { color: var(--lime); font-size: 18px; }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 30px; line-height: 1.9; }
+  footer a { color: var(--green); text-decoration: none; }
+  @keyframes pop { 0% { transform: scale(.96); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .25s ease; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">EXERCISE RANDOM</div>
+    <h1>運動不足対策ランダム</h1>
+    <p class="lead">カテゴリを選んで（複数OK）、ボタンを押すだけ。<br>何気ない運動がランダムに出てきます。</p>
+  </header>
+
+  <div class="cats" id="cats"></div>
+  <div class="cats" id="filters" style="margin-top:-8px"></div>
+
+  <section class="panel" id="panel">
+    <div class="ex-cat" id="ex-cat">READY</div>
+    <div class="ex-name" id="ex-name">ボタンを押してね</div>
+    <p class="ex-how" id="ex-how">椅子・座椅子・立つ・歩く・目の運動から選べます。<br>痛みが出たら無理せず中止してください。</p>
+    <div class="ex-meta" id="ex-meta"></div>
+    <div class="timer" id="timer"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="draw-btn">🎲 ランダムに出す</button>
+    <button class="ghost" id="timer-btn" disabled>タイマー開始</button>
+  </div>
+
+  <div id="mood-box" class="hidden" style="margin-top:22px;text-align:center">
+    <p style="color:var(--muted);margin-bottom:12px">やった！今の気分は？（ワンタップで記録）</p>
+    <div class="cats" id="mood-btns" style="margin-bottom:0"></div>
+  </div>
+
+  <p class="count">今日やった回数：<b id="today-count">0</b> 回</p>
+  <p class="count" id="mood-stats" style="margin-top:6px"></p>
+
+  <section class="panel" style="margin-top:24px;min-height:0;text-align:left">
+    <div class="ex-cat">LAST 24 HOURS（直近24時間）</div>
+    <div id="week-graph"></div>
+    <div id="mood-graph" style="margin-top:18px"></div>
+  </section>
+
+  <footer>
+    木内 和也（赤魔龍）｜WeFeeArts Laboratory<br>
+    <a href="../">作品棚に戻る</a>
+  </footer>
+</div>
+
+<script>
+// [名前, やり方, 目安秒数, 効くところ]
+const EXERCISES = {
+  "椅子": [
+    ["貧乏ゆすり", "かかとを床につけたまま、つま先を小刻みに上下させる。何も考えずに揺らすだけ。", 60, "ふくらはぎ・血流", 1, true],
+    ["かかと上げ", "座ったまま両かかとを上げて、ゆっくり下ろす。ふくらはぎが張る感覚を味わう。", 30, "ふくらはぎ", 1, true],
+    ["お尻締め", "座ったままお尻に力を入れて5秒キープ、緩める。誰にもバレない。", 30, "お尻・骨盤周り", 1, true],
+    ["肩甲骨寄せ", "背中で肩甲骨を寄せて5秒キープ。猫背リセット。", 30, "背中・肩こり", 1, false],
+    ["ドローイン", "息を吐きながらお腹を凹ませて、そのまま浅く呼吸を続ける。", 30, "腹横筋・姿勢", 1, true],
+    ["膝伸ばし", "片足をまっすぐ伸ばして5秒キープ。左右交互に。", 40, "太ももの前", 2, false],
+    ["足首回し", "片足を浮かせて足首をぐるぐる回す。反対回しも。", 40, "足首・むくみ", 1, true],
+    ["体幹ひねり", "座ったまま上半身をゆっくり左右にひねる。勢いはつけず、呼吸しながら。", 40, "腰・背骨", 2, false],
+    ["首のストレッチ", "頭をゆっくり横に倒して、首の横を伸ばす。左右交互に。", 40, "首・肩", 1, false],
+    ["グーパー運動", "両手を大きく開いて、ぎゅっと握る。指先まで血を巡らせる。", 30, "手・血流", 1, true],
+    ["椅子スクワット", "椅子から手を使わずに立ち上がって、ゆっくり座る。太ももとお尻にしっかり効く。", 40, "太もも・お尻", 3, false],
+    ["空気椅子", "椅子に座る直前の姿勢でキープ。壁に背中をつけると安定する。", 30, "太もも", 3, false],
+    ["内もも締め", "膝の間にクッションや本を挟んで、ぎゅっと締める。机の下でバレない。", 30, "内もも", 2, true],
+    ["足裏グーパー", "靴の中で足の指をグーパーする。足裏のアーチを鍛える。", 30, "足裏", 2, true],
+    ["腹筋キープ", "背もたれから少し離れて、お腹に力を入れたままキープ。姿勢も良くなる。", 30, "腹筋・姿勢", 2, true],
+  ],
+  "座椅子": [
+    ["貧乏ゆすり", "かかとを床につけたまま、つま先を小刻みに上下させる。", 60, "ふくらはぎ・血流", 1, true],
+    ["膝伸ばし", "座ったまま片足をまっすぐ伸ばして5秒キープ。左右交互に。", 40, "太ももの前", 2, false],
+    ["足首回し", "足を浮かせて足首をぐるぐる回す。反対回しも。", 40, "足首・むくみ", 1, true],
+    ["お尻歩き", "お尻で前後に進む。骨盤を左右交互に持ち上げるイメージ。", 40, "骨盤周り・腹筋", 2, false],
+    ["体幹ひねり", "背もたれを掴んで、上半身をゆっくり左右にひねる。バキバキ鳴らすのが目的じゃない。", 40, "腰・背骨", 2, false],
+    ["ドローイン", "息を吐きながらお腹を凹ませて、そのまま浅く呼吸を続ける。", 30, "腹横筋・姿勢", 1, true],
+    ["背筋伸ばし座り", "背もたれから離れて、背筋を伸ばして座るだけ。地味に効く。", 60, "体幹・姿勢", 1, true],
+    ["かかと上げ", "足裏を床につけたまま、かかとだけ上げ下げする。", 30, "ふくらはぎ", 1, true],
+    ["肩甲骨寄せ", "背中で肩甲骨を寄せて5秒キープ。", 30, "背中・肩こり", 1, false],
+    ["あぐら脚パタパタ", "あぐらのまま膝を小刻みに上下させる。股関節を緩める。", 40, "股関節", 1, false],
+    ["座椅子腹筋", "背もたれに寄りかからず、両足を浮かせてキープ。腹筋がプルプルする。", 30, "腹筋", 3, false],
+    ["逆腕立て", "座椅子の座面に手をついて、お尻を浮かせて腕を曲げ伸ばしする。", 30, "腕・胸", 3, false],
+    ["内もも締め", "膝の間にクッションを挟んで、ぎゅっと締める。", 30, "内もも", 2, true],
+    ["足指グーパー", "足の指を大きく開いて、ぎゅっと握る。足裏に効く。", 30, "足裏", 2, true],
+  ],
+  "立つ": [
+    ["かかと上げ", "立ったまま両かかとを上げて、ゆっくり下ろす。壁や机に手を添えてもOK。", 30, "ふくらはぎ", 1, true],
+    ["その場足踏み", "軽くその場で足踏み。腕も振ると全身運動になる。", 60, "全身・血流", 2, false],
+    ["背伸び", "両手を上に伸ばして、全身をぐーっと伸ばす。深呼吸と一緒に。", 20, "背中・呼吸", 1, false],
+    ["壁押し", "壁に手をついて、腕立て伏せの要領で体を近づけて離す。", 40, "腕・胸", 2, false],
+    ["片足立ち", "片足で立ってバランスを取る。左右交互に。机に手を添えてもOK。", 40, "バランス・体幹", 2, false],
+    ["肩回し", "肩を大きく前後に回す。肩甲骨から動かすイメージ。", 30, "肩・肩こり", 1, false],
+    ["スクワット浅め", "椅子に座る直前まで腰を落として戻る。浅くてOK、膝がつま先より前に出ないように。", 40, "太もも・お尻", 3, false],
+    ["首・肩ストレッチ", "頭を横に倒して首を伸ばす。反対の手で軽く引くと深く伸びる。", 40, "首・肩", 1, false],
+    ["スクワット深め", "太ももが床と平行になるまで腰を落として戻る。膝がつま先より前に出ないように。", 40, "太もも・お尻", 3, false],
+    ["ランジ", "片足を前に大きく踏み出して腰を落とす。左右交互に。", 40, "太もも・お尻", 3, false],
+    ["片足かかと上げ", "片足立ちでかかとを上げ下げ。反対の足は軽く浮かせる。", 30, "ふくらはぎ", 3, false],
+    ["お尻締め（立位）", "立ったままお尻に力を入れて5秒キープ。見た目には分からない。", 30, "お尻", 2, true],
+    ["内もも締め（立位）", "両膝を寄せるように内ももに力を入れる。立ったままバレずにできる。", 30, "内もも", 2, true],
+  ],
+  "歩く": [
+    ["飲み物を取りに行く", "キッチンや冷蔵庫まで歩いて、水分補給も兼ねる。", 60, "全身・水分補給", 1, true],
+    ["階段1フロア", "移動のついでに階段を1フロア分だけ使う。", 60, "太もも・心肺", 3, false],
+    ["遠回り散歩", "目的地まであえて遠回りして歩く。普段通らない道だと気分転換にも。", 180, "全身・気分転換", 2, false],
+    ["大股歩き", "いつもより一歩を大きくして歩く。お尻の筋肉を使う感覚で。", 60, "お尻・太もも", 2, false],
+    ["つま先歩き", "短い距離をつま先立ちで歩く。ふくらはぎに効く。", 30, "ふくらはぎ", 2, false],
+    ["窓の外を見に行く", "窓際まで歩いて、外の景色と遠くを見る。目の休憩も兼ねる。", 60, "全身・目", 1, true],
+    ["部屋を一周", "部屋の中をぐるっと一周歩く。物を片付けながらだと一石二鳥。", 60, "全身", 1, true],
+    ["階段2フロア", "階段を2フロア分、少し速めのペースで上る。", 90, "太もも・心肺", 3, false],
+    ["早歩き", "息が少し上がるペースで歩く。腕を振ると全身運動になる。", 120, "全身・心肺", 3, false],
+    ["姿勢意識歩き", "背筋を伸ばし、お腹に軽く力を入れて歩く。見た目は普通の歩行。", 60, "体幹・姿勢", 2, true],
+  ],
+  "目の運動": [
+    ["遠くを見る", "窓の外など、6m以上先をぼんやり眺める。ピント調節筋を休ませる。", 20, "目の疲れ", 1, true],
+    ["目をぎゅっと閉じる", "強く閉じてパッと開くを繰り返す。涙の分泌を促す。", 20, "ドライアイ", 1, true],
+    ["視線ぐるぐる", "顔は動かさず、目だけで大きく円を描く。反対回しも。", 30, "眼球周りの筋肉", 1, false],
+    ["近く・遠く交互", "指先（近く）と遠くの景色を交互に見る。ピント調節のトレーニング。", 30, "ピント調節", 1, false],
+    ["まばたき意識", "ゆっくり大きくまばたきを繰り返す。画面を見てると回数が減りがち。", 20, "ドライアイ", 1, true],
+    ["目を温める", "両手のひらをこすって温め、まぶたの上にそっと当てる。", 30, "目の血流", 1, false],
+    ["8の字視線", "目だけで横向きの8の字を描くように視線を動かす。", 30, "眼球周りの筋肉", 1, false],
+  ],
+};
+
+const $ = id => document.getElementById(id);
+const activeCats = new Set(["椅子"]);
+const activeIntensity = new Set([1, 2, 3]);
+let stealthOnly = false;
+let current = null;
+let currentCat = null;
+let timerId = null;
+
+const catsBox = $("cats");
+Object.keys(EXERCISES).forEach(cat => {
+  const btn = document.createElement("button");
+  btn.className = "cat" + (activeCats.has(cat) ? " active" : "");
+  btn.textContent = cat;
+  btn.onclick = () => {
+    if (activeCats.has(cat)) {
+      if (activeCats.size === 1) return; // 最低1つは残す
+      activeCats.delete(cat);
+    } else {
+      activeCats.add(cat);
+    }
+    btn.classList.toggle("active", activeCats.has(cat));
+  };
+  catsBox.appendChild(btn);
+});
+
+const filtersBox = $("filters");
+[["軽い", 1], ["普通", 2], ["しっかり", 3]].forEach(([label, lv]) => {
+  const btn = document.createElement("button");
+  btn.className = "cat active";
+  btn.textContent = "強度：" + label;
+  btn.onclick = () => {
+    if (activeIntensity.has(lv)) {
+      if (activeIntensity.size === 1) return;
+      activeIntensity.delete(lv);
+    } else activeIntensity.add(lv);
+    btn.classList.toggle("active", activeIntensity.has(lv));
+  };
+  filtersBox.appendChild(btn);
+});
+const stealthBtn = document.createElement("button");
+stealthBtn.className = "cat";
+stealthBtn.textContent = "🕶 バレないものだけ";
+stealthBtn.onclick = () => {
+  stealthOnly = !stealthOnly;
+  stealthBtn.classList.toggle("active", stealthOnly);
+};
+filtersBox.appendChild(stealthBtn);
+
+function draw() {
+  stopTimer();
+  const list = [...activeCats].flatMap(cat =>
+    EXERCISES[cat]
+      .filter(ex => activeIntensity.has(ex[4]) && (!stealthOnly || ex[5]))
+      .map(ex => ({ cat, ex })));
+  if (list.length === 0) {
+    $("ex-cat").textContent = "該当なし";
+    $("ex-name").textContent = "条件を緩めてね";
+    $("ex-how").textContent = "選んだカテゴリ・強度・バレない条件に合う運動がありません。";
+    $("ex-meta").innerHTML = "";
+    $("timer-btn").disabled = true;
+    return;
+  }
+  let next;
+  do { next = list[Math.floor(Math.random() * list.length)]; }
+  while (list.length > 1 && current && next.ex[0] === current[0] && next.cat === currentCat);
+  current = next.ex;
+  currentCat = next.cat;
+  $("ex-cat").textContent = next.cat;
+  $("ex-name").textContent = current[0];
+  $("ex-how").textContent = current[1];
+  const intenLabel = ["", "軽い", "普通", "しっかり"][current[4]];
+  $("ex-meta").innerHTML =
+    `<span class="chip">目安 <b>${current[2]}秒</b></span><span class="chip">効くところ <b>${current[3]}</b></span>` +
+    `<span class="chip">強度 <b>${intenLabel}</b></span>` +
+    (current[5] ? `<span class="chip">🕶 <b>バレない</b></span>` : "");
+  $("timer").textContent = "";
+  $("timer-btn").disabled = false;
+  $("timer-btn").textContent = `タイマー開始（${current[2]}秒）`;
+  $("mood-box").classList.remove("hidden");
+  const panel = $("panel");
+  panel.classList.remove("pop"); void panel.offsetWidth; panel.classList.add("pop");
+}
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+$("draw-btn").onclick = draw;
+
+$("timer-btn").onclick = () => {
+  if (!current) return;
+  stopTimer();
+  let remain = current[2];
+  $("timer").textContent = remain;
+  $("timer-btn").disabled = true;
+  timerId = setInterval(() => {
+    remain--;
+    if (remain <= 0) {
+      stopTimer();
+      $("timer").textContent = "おわり！";
+      $("timer-btn").disabled = false;
+      if (navigator.vibrate) navigator.vibrate(200);
+    } else {
+      $("timer").textContent = remain;
+    }
+  }, 1000);
+};
+
+function todayKey() {
+  const d = new Date();
+  return `nagara-count-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function loadCount() {
+  try { return parseInt(localStorage.getItem(todayKey()) || "0", 10); } catch { return 0; }
+}
+$("today-count").textContent = loadCount();
+
+const MOODS = ["😊 スッキリした", "😴 眠い", "🪨 肩が重い", "🥱 だるい", "😐 変わらない"];
+const moodBox = $("mood-box");
+MOODS.forEach(mood => {
+  const btn = document.createElement("button");
+  btn.className = "cat";
+  btn.textContent = mood;
+  btn.onclick = () => {
+    const n = loadCount() + 1;
+    try { localStorage.setItem(todayKey(), String(n)); } catch {}
+    $("today-count").textContent = n;
+    saveMood(mood);
+    moodBox.classList.add("hidden");
+    $("timer").textContent = "ナイス！記録しました";
+    renderMoodStats();
+
+function renderWeekGraph() {
+  const now = new Date();
+  const start = new Date(now); start.setMinutes(0, 0, 0); start.setHours(start.getHours() - 23);
+  const hours = new Array(24).fill(0);
+  loadLog().forEach(e => {
+    const d = new Date(e.date);
+    const idx = Math.floor((d - start) / 3600000);
+    if (idx >= 0 && idx < 24) hours[idx]++;
+  });
+  const hourLabels = hours.map((_, i) => new Date(start.getTime() + i * 3600000).getHours());
+  const max = Math.max(...hours, 1);
+  const W = 560, H = 150, base = 118, bw = 16, gap = (W - bw * 24) / 25;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="直近24時間の時間帯別回数">`;
+  hours.forEach((n, i) => {
+    const bh = Math.max((n / max) * 92, n > 0 ? 6 : 2);
+    const x = gap + i * (bw + gap);
+    const isNow = i === 23;
+    s += `<rect x="${x}" y="${base - bh}" width="${bw}" height="${bh}" rx="4" fill="${isNow ? "#a3e635" : "#34d399"}" opacity="${n > 0 ? 1 : 0.25}" />`;
+    if (n > 0) s += `<text x="${x + bw / 2}" y="${base - bh - 6}" text-anchor="middle" style="fill:#e9f7ef;font-weight:700;font-size:12px">${n}</text>`;
+    if (i % 3 === 0 || i === 23) s += `<text x="${x + bw / 2}" y="${base + 20}" text-anchor="middle" style="fill:#9db8a9;font-size:11px">${i === 23 ? "今" : hourLabels[i] + "時"}</text>`;
+  });
+  s += "</svg>";
+  $("week-graph").innerHTML = s;
+
+  const log = loadLog();
+  if (log.length === 0) { $("mood-graph").innerHTML = ""; return; }
+  const counts = {};
+  MOODS.forEach(m => counts[m] = 0);
+  log.forEach(e => { if (counts[e.mood] !== undefined) counts[e.mood]++; });
+  const mMax = Math.max(...Object.values(counts), 1);
+  $("mood-graph").innerHTML = MOODS.map(m => {
+    const pct = Math.round(counts[m] / mMax * 100);
+    return `<div style="display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:6px 0">
+      <span>${m}</span>
+      <div style="height:10px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--green),var(--lime));border-radius:999px"></div>
+      </div><span>${counts[m]}</span></div>`;
+  }).join("");
+}
+renderWeekGraph();
+  };
+  $("mood-btns").appendChild(btn);
+});
+
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem("nagara-mood-log") || "[]"); } catch { return []; }
+}
+function saveMood(mood) {
+  const log = loadLog();
+  log.push({ date: new Date().toISOString(), exercise: current ? current[0] : "", cat: currentCat || "", mood });
+  try { localStorage.setItem("nagara-mood-log", JSON.stringify(log.slice(-500))); } catch {}
+}
+function renderMoodStats() {
+  const log = loadLog();
+  if (log.length === 0) { $("mood-stats").textContent = ""; return; }
+  const good = log.filter(e => e.mood.includes("スッキリ"));
+  let text = `記録 ${log.length}件`;
+  if (good.length > 0) {
+    const counts = {};
+    good.forEach(e => counts[e.exercise] = (counts[e.exercise] || 0) + 1);
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    text += `／スッキリ率 ${Math.round(good.length / log.length * 100)}%／一番スッキリしたのは「${top[0]}」(${top[1]}回)`;
+  }
+  $("mood-stats").textContent = text;
+}
+renderMoodStats();
+
+function renderWeekGraph() {
+  const now = new Date();
+  const start = new Date(now); start.setMinutes(0, 0, 0); start.setHours(start.getHours() - 23);
+  const hours = new Array(24).fill(0);
+  loadLog().forEach(e => {
+    const d = new Date(e.date);
+    const idx = Math.floor((d - start) / 3600000);
+    if (idx >= 0 && idx < 24) hours[idx]++;
+  });
+  const hourLabels = hours.map((_, i) => new Date(start.getTime() + i * 3600000).getHours());
+  const max = Math.max(...hours, 1);
+  const W = 560, H = 150, base = 118, bw = 16, gap = (W - bw * 24) / 25;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="直近24時間の時間帯別回数">`;
+  hours.forEach((n, i) => {
+    const bh = Math.max((n / max) * 92, n > 0 ? 6 : 2);
+    const x = gap + i * (bw + gap);
+    const isNow = i === 23;
+    s += `<rect x="${x}" y="${base - bh}" width="${bw}" height="${bh}" rx="4" fill="${isNow ? "#a3e635" : "#34d399"}" opacity="${n > 0 ? 1 : 0.25}" />`;
+    if (n > 0) s += `<text x="${x + bw / 2}" y="${base - bh - 6}" text-anchor="middle" style="fill:#e9f7ef;font-weight:700;font-size:12px">${n}</text>`;
+    if (i % 3 === 0 || i === 23) s += `<text x="${x + bw / 2}" y="${base + 20}" text-anchor="middle" style="fill:#9db8a9;font-size:11px">${i === 23 ? "今" : hourLabels[i] + "時"}</text>`;
+  });
+  s += "</svg>";
+  $("week-graph").innerHTML = s;
+
+  const log = loadLog();
+  if (log.length === 0) { $("mood-graph").innerHTML = ""; return; }
+  const counts = {};
+  MOODS.forEach(m => counts[m] = 0);
+  log.forEach(e => { if (counts[e.mood] !== undefined) counts[e.mood]++; });
+  const mMax = Math.max(...Object.values(counts), 1);
+  $("mood-graph").innerHTML = MOODS.map(m => {
+    const pct = Math.round(counts[m] / mMax * 100);
+    return `<div style="display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:6px 0">
+      <span>${m}</span>
+      <div style="height:10px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--green),var(--lime));border-radius:999px"></div>
+      </div><span>${counts[m]}</span></div>`;
+  }).join("");
+}
+renderWeekGraph();
+
+</script>
+</body>
+</html>
