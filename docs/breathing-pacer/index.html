@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>呼吸リズム・ペーサー | 円に合わせて呼吸するだけ</title>
+<meta name="description" content="画面の円の膨張・収縮に合わせて呼吸するだけの超シンプルツール。息を止めない「ゆっくり（4-6）」が初期設定。集中リセット（4-4-4）などにも切り替えられます。" />
+<meta property="og:title" content="呼吸リズム・ペーサー | 円に合わせて呼吸するだけ" />
+<meta property="og:description" content="文字を読むのすら疲れているとき用。円に合わせて呼吸するだけ。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://akamaryuu.github.io/WeFeeArtsLaboratory/breathing-pacer/" />
+<meta property="og:image" content="https://akamaryuu.github.io/WeFeeArtsHub/assets/ogp/laboratory.jpg" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GS730LWDG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0GS730LWDG');
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070d1a; --panel: rgba(16, 28, 52, .85); --ink: #e8eefc;
+    --muted: #93a5c4; --line: rgba(96, 165, 250, .22);
+    --blue: #60a5fa; --cyan: #22d3ee; --violet: #a78bfa;
+  }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(96,165,250,.16), transparent 60%),
+      radial-gradient(900px 600px at 90% 0%, rgba(167,139,250,.14), transparent 60%),
+      var(--bg);
+    color: var(--ink); min-height: 100vh; padding: 28px 16px 60px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; text-align: center; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .18em; color: var(--blue);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; margin-bottom: 14px;
+    background: rgba(96,165,250,.07);
+  }
+  h1 {
+    font-size: clamp(26px, 6vw, 40px); line-height: 1.25; font-weight: 800;
+    background: linear-gradient(92deg, #e8eefc 10%, var(--blue) 50%, var(--violet) 85%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { color: var(--muted); margin-top: 12px; line-height: 1.8; font-size: 15px; }
+  .modes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 8px; }
+  .mode {
+    cursor: pointer; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 700;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line); transition: .15s;
+  }
+  .mode:hover { color: var(--ink); border-color: var(--blue); }
+  .mode.active { background: linear-gradient(92deg, var(--blue), var(--violet)); color: #070d1a; border-color: transparent; }
+  .stage {
+    position: relative; height: 360px; display: flex; align-items: center; justify-content: center;
+    margin: 12px 0;
+  }
+  .ring {
+    position: absolute; width: 300px; height: 300px; border-radius: 50%;
+    border: 1px solid rgba(96,165,250,.18);
+  }
+  #circle {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(34,211,238,.85), rgba(96,165,250,.55) 55%, rgba(167,139,250,.35));
+    box-shadow: 0 0 80px rgba(96,165,250,.45), inset 0 0 40px rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35);
+    transform: scale(1); will-change: transform; cursor: pointer; user-select: none; -webkit-user-select: none;
+  }
+  #count { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; min-height: 54px; color: var(--cyan); }
+  #cycles { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  button.primary, button.ghost {
+    cursor: pointer; border-radius: 999px; padding: 14px 28px; font-size: 16px; font-weight: 800;
+  }
+  button.primary { background: linear-gradient(92deg, var(--blue), var(--violet)); color: #070d1a; border: none; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  button.ghost.active { color: var(--cyan); border-color: var(--cyan); }
+  .caution {
+    color: #fbbf24; font-size: 13.5px; line-height: 1.7; margin-top: 10px;
+    min-height: 1.7em;
+  }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 34px; line-height: 1.9; }
+  footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">BREATHING PACER</div>
+  <h1>呼吸リズム・ペーサー</h1>
+  <p class="lead">円が膨らんだら吸って、縮んだら吐く。<br>それだけです。</p>
+
+  <div class="modes" id="modes"></div>
+  <p class="caution" id="caution" role="note"></p>
+
+  <div class="stage">
+    <div class="ring"></div>
+    <div id="circle">準備</div>
+  </div>
+  <div id="count"></div>
+  <p id="cycles"></p>
+
+  <div class="actions">
+    <button class="primary" id="toggle-btn">▶ スタート</button>
+    <button class="ghost active" id="sound-btn">🔊 音オン</button>
+  </div>
+
+  <footer>
+    木内 和也（赤魔龍）｜WeFeeArts Laboratory<br>
+    <a href="../">作品棚に戻る</a>
+  </footer>
+</div>
+
+<script>
+// [モード名, [[フェーズ名, 秒数, 目標スケール], ...]]
+const MODES = {
+  "ゆっくり（4-6）": [["吸う", 4, 1.9], ["吐く", 6, 1.0]],
+  "集中リセット（4-4-4）": [["吸う", 4, 1.9], ["止める", 4, 1.9], ["吐く", 4, 1.0]],
+  "リラックス・入眠前（4-7-8）": [["吸う", 4, 1.9], ["止める", 7, 1.9], ["吐く", 8, 1.0]],
+  "ボックス（4-4-4-4）": [["吸う", 4, 1.9], ["止める", 4, 1.9], ["吐く", 4, 1.0], ["止める", 4, 1.0]],
+};
+const HOLD_CAUTION = "※ 息を止める時間があるモードです。息を止めるのがつらい場合や、苦しく感じた場合は無理をしないでください。";
+function updateCaution() {
+  const hasHold = MODES[activeMode].some(([label]) => label === "止める");
+  document.getElementById("caution").textContent = hasHold ? HOLD_CAUTION : "";
+}
+const PHASE_FREQ = { "吸う": 523.25, "止める": 392.0, "吐く": 329.63 };
+
+const $ = id => document.getElementById(id);
+let activeMode = Object.keys(MODES)[0];
+let running = false;
+let soundOn = true;
+let audioCtx = null;
+let phaseTimer = null;
+let countTimer = null;
+let cycles = 0;
+
+const modesBox = $("modes");
+Object.keys(MODES).forEach(name => {
+  const btn = document.createElement("button");
+  btn.className = "mode" + (name === activeMode ? " active" : "");
+  btn.textContent = name;
+  btn.onclick = () => {
+    activeMode = name;
+    modesBox.querySelectorAll(".mode").forEach(b => b.classList.toggle("active", b.textContent === name));
+    updateCaution();
+    if (running) startCycle();
+  };
+  modesBox.appendChild(btn);
+});
+updateCaution();
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function beep(freq) {
+  if (!soundOn) return;
+  ensureAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.15);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 1.3);
+}
+
+function runPhase(index) {
+  if (!running) return;
+  const phases = MODES[activeMode];
+  const [label, seconds, scale] = phases[index];
+  const circle = $("circle");
+  circle.textContent = label;
+  circle.style.transition = `transform ${seconds}s ease-in-out`;
+  circle.style.transform = `scale(${scale})`;
+  beep(PHASE_FREQ[label] || 440);
+
+  let remain = seconds;
+  $("count").textContent = remain;
+  clearInterval(countTimer);
+  countTimer = setInterval(() => {
+    remain--;
+    if (remain > 0) $("count").textContent = remain;
+  }, 1000);
+
+  clearTimeout(phaseTimer);
+  phaseTimer = setTimeout(() => {
+    if (!running) return;
+    const next = (index + 1) % phases.length;
+    if (next === 0) {
+      cycles++;
+      $("cycles").textContent = `${cycles} サイクル完了`;
+    }
+    runPhase(next);
+  }, seconds * 1000);
+}
+
+function startCycle() {
+  cycles = 0;
+  $("cycles").textContent = "";
+  const circle = $("circle");
+  circle.style.transition = "transform .6s ease";
+  circle.style.transform = "scale(1)";
+  setTimeout(() => runPhase(0), 650);
+}
+
+function stopAll() {
+  running = false;
+  clearTimeout(phaseTimer);
+  clearInterval(countTimer);
+  const circle = $("circle");
+  circle.style.transition = "transform .8s ease";
+  circle.style.transform = "scale(1)";
+  circle.textContent = "準備";
+  $("count").textContent = "";
+  $("toggle-btn").textContent = "▶ スタート";
+}
+
+$("circle").onclick = () => $("toggle-btn").click();
+$("toggle-btn").onclick = () => {
+  if (running) { stopAll(); return; }
+  running = true;
+  ensureAudio();
+  $("toggle-btn").textContent = "⏸ ストップ";
+  startCycle();
+};
+
+$("sound-btn").onclick = () => {
+  soundOn = !soundOn;
+  $("sound-btn").textContent = soundOn ? "🔊 音オン" : "🔇 音オフ";
+  $("sound-btn").classList.toggle("active", soundOn);
+  if (soundOn) { ensureAudio(); beep(440); }
+};
+</script>
+</body>
+</html>
